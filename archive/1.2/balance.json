@@ -1,0 +1,147 @@
+[
+  {
+    "seats": 2,
+    "games": 200,
+    "decisions": 17008,
+    "rounds": 7.055,
+    "sharedWins": 0,
+    "wins": [
+      88,
+      112
+    ],
+    "meanVP": [
+      19.39,
+      19.88
+    ],
+    "vpByType": [
+      4.585,
+      9.787,
+      2.958,
+      0.1,
+      2.205
+    ],
+    "buildings": 2.915,
+    "misses": 1.255,
+    "delivered": 5.367
+  },
+  {
+    "seats": 3,
+    "games": 200,
+    "decisions": 24043,
+    "rounds": 6.685,
+    "sharedWins": 0,
+    "wins": [
+      60,
+      75,
+      65
+    ],
+    "meanVP": [
+      18.73,
+      19.04,
+      19.16
+    ],
+    "vpByType": [
+      4.438,
+      9.243,
+      2.945,
+      0.158,
+      2.193
+    ],
+    "buildings": 2.902,
+    "misses": 1.152,
+    "delivered": 5.04
+  },
+  {
+    "seats": 4,
+    "games": 200,
+    "decisions": 30584,
+    "rounds": 6.37,
+    "sharedWins": 0,
+    "wins": [
+      35,
+      44,
+      56,
+      65
+    ],
+    "meanVP": [
+      18.21,
+      18.54,
+      18.98,
+      19.25
+    ],
+    "vpByType": [
+      4.384,
+      8.921,
+      2.955,
+      0.231,
+      2.255
+    ],
+    "buildings": 2.986,
+    "misses": 1.16,
+    "delivered": 4.774
+  },
+  {
+    "seats": 5,
+    "games": 200,
+    "decisions": 36877,
+    "rounds": 6.135,
+    "sharedWins": 3,
+    "wins": [
+      32,
+      35.5,
+      36,
+      38.5,
+      58
+    ],
+    "meanVP": [
+      18.07,
+      18.25,
+      18.2,
+      18.41,
+      19.16
+    ],
+    "vpByType": [
+      4.126,
+      8.812,
+      2.956,
+      0.165,
+      2.356
+    ],
+    "buildings": 2.997,
+    "misses": 1.192,
+    "delivered": 4.674
+  },
+  {
+    "seats": 6,
+    "games": 200,
+    "decisions": 43547,
+    "rounds": 6.045,
+    "sharedWins": 1,
+    "wins": [
+      29.5,
+      43,
+      32,
+      33,
+      33.5,
+      29
+    ],
+    "meanVP": [
+      18.2,
+      18.43,
+      18.25,
+      18.32,
+      18.33,
+      18.45
+    ],
+    "vpByType": [
+      3.891,
+      8.843,
+      2.962,
+      0.154,
+      2.479
+    ],
+    "buildings": 3.018,
+    "misses": 1.148,
+    "delivered": 4.708
+  }
+]

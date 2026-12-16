@@ -1,3 +1,4 @@
+import {firstVoyage} from './first-voyage.js'
 import {placeLabels} from './navigation.js'
 import {shoal,harvest,create,here,KEYS,RAW,STOCK,NAMES,PORTS,COLORS,BUILD,ACH,CARDS,SPECIAL,parts,blocked,link,price,shipping,reward,matches,processing,fmt,missing,can,validTrade,tradeGap,reason,play,rank} from './game.js'
 import {createScene} from './scene.js'
@@ -8,7 +9,7 @@ import {guide} from './guide.js'
 
 const el=id=>document.getElementById(id),put=(id,v)=>el(id).innerHTML=v,dlg=el('dialog')
 const saveKey='tidal-isles.v1',prefKey='tidal-isles.pref.1',random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
-let pref={sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,night:'auto',map:false,labels:true,speed:1,rank:true}
+let pref={sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,night:'auto',map:false,coach:true,labels:true,speed:1,rank:true}
 let watch=null,s,cfg,history=[],scene,isChart=false,localOK=true,tab='',param='',pending=null,locked=false,selected=-1,trade,undo=null,autoTimer,toastTimer,ctx,draft,seenEnd=false,pass=false
 const write=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj))}catch{localOK=false}}
 const save=()=>{if(watch)return;let prev=localOK;write(saveKey,{v:1,cfg,history});if(prev&&!localOK)setTimeout(()=>toast('本机无法自动存档，请在设置中导出进度。',5000),600)}
@@ -114,13 +115,13 @@ function board(){
  sceneUpdate()
 }
 const actions=[['build','b_factory','建设'],['paths','route','航路'],['orders','order','订单'],['produce','b_wood','生产'],['market','b_market','贸易'],['cards','card','手牌']]
+const lesson=()=>pref.coach&&!watch?firstVoyage(s):null
 function suggestion(){
  if(over())return '航季结束，点击查看本局排名。'
  if(waiting())return s.log.at(-1)
  if(s.final)return '这是最后一轮，尽量交付订单或建造高分建筑。'
- if(s.phase==='roll')return s.round===1?'先掷骰领取物资，再修一座陆桥运送首批货物。':(s.high?'涨潮了，可开辟航线。海运每单多赚 1 金。':'退潮了，陆桥恢复通行。赶海能补足原料。')
+ if(s.phase==='roll')return s.round===1?'掷骰后可用两次行动。接单、买卖、换货和出牌另计。':(s.high?'涨潮了，可开辟航线。海运每单多赚 1 金。':'退潮了，陆桥恢复通行。赶海能补足原料。')
  if(!s.ap)return !s.final&&!s.flags.reserve&&p().orders.length<2?'还可以免费接一单，为下轮备货。':'本轮行动已用完，可在结束前检查交易与手牌。'
- if(!p().bridge&&s.round===1&&p().orders.length&&can(p(),SPECIAL.bridge.cost))return '花 1 金和 1 木材修陆桥，退潮时就能免运费交货。'
  let o=p().orders.find(o=>matches(s,o)&&can(p(),o.need))
  if(o)return o.name+' 已备齐，去订单页选择运输方式。'
  if(p().orders.some(o=>o.due===s.round))return '有订单即将到期，可去贸易所补货，或向其他港主换货。'
@@ -129,6 +130,8 @@ function suggestion(){
  return '点这里查看本回合建议，或投资产业来增加掷骰收益。'
 }
 function panel(){
+ const step=lesson()
+ const tip=step?'<b>首航 '+step.step+'/3</b><span>'+step.text+'</span>'+ic('next',14):ic(waiting()?'log':'idea',19)+'<span>'+suggestion()+'</span>'
  const q=p(),o=q.orders.slice().sort((a,b)=>a.due-b.due)[0],act=s.phase==='act',ai=waiting(),roll=s.phase==='roll'
  const banner=`<div class="porthead"><div class="avatar" style="--color:${q.color}">${pic('route',49)}</div>
  <div class="portname"><small>${over()?'本局结束':ai?'电脑回合':cfg.humans>1?'玩家 '+(s.active+1)+' · 行动中':'你的回合'}</small>
@@ -140,9 +143,9 @@ function panel(){
  const order=`<div class="pending"><div class="sectiontitle">在途订单 <em>${q.orders.length}/2</em>${btn('open:orders','全部订单 '+ic('next',14),'link')}</div>`+
  (o?btn('open:orders',`<div class="contractTop"><b>${o.name}</b><small class="${o.due===s.round?'urgent':''}">${when(o)}</small></div><div class="items">${cost(o.need,q,26)}${ic('right',17)}<span>${chip('gold',reward(s,o),25)}${chip('star',o.vp,23)}</span></div>`,'contract'):btn('open:orders',pic('order',32)+'去订单板领取委托 '+ic('next',16),'contract empty'))+'</div>'
  const grid=`<div class="choices"><div class="sectiontitle">港口行动${btn('undo',ic('undo',15)+' 撤回','link',undo?'':'暂无可撤回行动')}</div>
- <div class="actiongrid">${actions.map(([id,sym,label])=>btn('open:'+id,pic(sym,43)+'<b>'+label+'</b>'+(id==='cards'&&q.cards.length?'<small>'+q.cards.length+'</small>':''),'action')).join('')}</div></div>`
+ <div class="actiongrid">${actions.map(([id,sym,label])=>btn('open:'+id,pic(sym,43)+'<b>'+label+'</b>'+(id==='cards'&&q.cards.length?'<small>'+q.cards.length+'</small>':''),step?.tab===id?'action suggested':'action')).join('')}</div></div>`
  const main=over()?btn('open:end','查看结算','cta'):ai?btn('skip','电脑行动中 · 跳过演出','cta bot'):roll?btn('roll',dice(5)+'掷骰开航','cta','', '掷骰开航'):btn('finish','结束回合 '+ic('right'),'cta '+(s.ap?'remain':''))
- put('panel',banner+order+grid+`<div class="footbox">${btn(ai?'open:log':'open:hint',ic(ai?'log':'idea',19)+'<span>'+suggestion()+'</span>','hint','',ai?'航海日志':'领航建议')}${main}
+ put('panel',banner+order+grid+`<div class="footbox${step?' guided':''}">${btn(ai?'open:log':'open:hint',tip,step?'hint lesson':'hint','',step?'首航第 '+step.step+' 步 · '+step.text:ai?'航海日志':'领航建议')}${main}
  <div class="configline">${btn('open:setup',ic('flag',14)+' 新对局','link')}<span>${cfg.n} 人 · ${cfg.humans===cfg.n?'同屏':modeName[cfg.level]} · ${cfg.target} 点制</span>${btn('open:help','玩法 '+ic('help',14),'link')}</div></div>`)
 }
 function render(){document.body.classList.toggle('watching',!!watch);header();board();if(watch)showWatch();else panel();document.body.classList.toggle('still',!pref.motion)}
@@ -175,12 +178,12 @@ function orders(){
  s.orders.map(o=>row('order',o.name+' <small class="tag">'+orderTide(o)+(s.final&&!matches(s,o)?' · 已无交货机会':o.tide!=='any'&&matches(s,o)?' · 仅本轮':'')+'</small>',cost(o.need,q)+'　'+ic('right',14)+'　'+chip('gold',o.gold)+chip('star',o.vp),action({type:'reserve',id:o.id},'接单','不耗行动'))).join('')
 }
 function paths(){
- let q=p()
+ let q=p(),first=lesson()?.tab==='paths'
  return note((blocked(s,q)?'本港被封锁，可用台风预警解封或借道交货。':'')+(s.high?'低路被淹，商船入港。海运每单多赚 1 金。':'滩涂露出，浅水航线停用。可用陆桥运货，也可赶海。'))+
- head('前往灯塔城',btn('open:tide','潮汐预报','link'))+shipping(s).map(w=>line(w.name,'每单 '+w.fee+' 金')).join('')+
+ (first?structure('bridge'):'')+head('前往灯塔城',btn('open:tide','潮汐预报','link'))+shipping(s).map(w=>line(w.name,'每单 '+w.fee+' 金')).join('')+
  group([1,2,3].map(n=>btn('toll:'+n,'通行费 '+n+' 金',n===q.toll?'option chosen':'option',reason(s,{type:'toll',id:n}))).join(''))+
  '<p>对方借用你的通路时向你付费。建桥、开航或建深水港后生效。</p>'+
- structure('bridge')+structure('route')+structure('port')+structure('light')+btn('open:orders','查看订单 '+ic('next',16),'wide soft')
+ (first?'':structure('bridge'))+structure('route')+structure('port')+structure('light')+btn('open:orders','查看订单 '+ic('next',16),'wide soft')
 }
 function production(){
  let d=processing(p())
@@ -309,15 +312,24 @@ function settings(){
  opts('地图','map',[[false,'3D 沙盘'],[true,'平面海图']])+
  opts('光照','night',[['auto','自动'],['day','白昼'],['night','夜晚']])+
  opts('动态效果','motion',[[true,'开启'],[false,'关闭']])+
+ opts('首航引导','coach',[[true,'开启'],[false,'关闭']])+
  opts('音效','sound',[[true,'开启'],[false,'关闭']])+
  opts('电脑速度','speed',[[1,'标准'],[3,'快速'],[0,'即时']])+
  (watch?note('演示在独立棋盘运行，不影响原来的游戏进度。'):head('本局存档',localOK?'每步自动保存':'无法本地保存，请手动导出')+
  note('自动存档跟随当前浏览器与文件路径。移动或更新游戏前，请先导出进度。')+
  group(btn('export','导出存档','soft')+btn('import','导入存档','soft')))+
- '<p class="center">潮汐群岛 · TIDAL ISLES　1.2　/　离线版</p>'
+ '<p class="center">潮汐群岛 · TIDAL ISLES　1.3　/　离线版</p>'
 }
 function hint(){
  if(over())return scores(true)
+ const step=lesson()
+ if(step){
+  const a=step.action
+  return row(step.icon,'首航 '+step.step+'/3 · '+step.text,step.detail)+
+   btn(a.type==='roll'?'roll':['do',a.type,a.id??'',''].join(':'),step.button,'primary wide')+
+   (step.tab?btn('open:'+step.tab,step.tab==='paths'?'查看航路和费用':'查看订单和奖励','soft wide'):'')+
+   btn('uncoach','关闭首航引导，使用常规建议','link wide')
+ }
  let q=p(),a=decide(s)
  if(!a)return scores()
  const k=a.id,o=[...s.orders,...q.orders].find(o=>o.id===k)
@@ -388,6 +400,7 @@ function next(){
 function progress(a,bot=false){
  let why=reason(s,a)
  if(why){if(dlg.open)close();toast(why);return false}
+ const firstDelivery=a.type==='deliver'&&p().orders.some(o=>o.id===a.id&&o.name==='首航委托')
  const last=s.round
  if(!bot&&['build','bridge','route','land','gather','work','process','buy','sell','deliver','toll'].includes(a.type))undo=JSON.stringify(s);else undo=null
  if(!play(s,a))return false
@@ -398,7 +411,12 @@ function progress(a,bot=false){
  render()
  if(!bot&&a.type==='roll')toast('掷出 '+s.die+'　获得 '+fmt(s.rolls[s.active]))
  else if(change){toast('第 '+s.round+' 轮 · '+(s.high?'涨潮，航线开放':'退潮，滩涂露出'));audio('tide')}
- else if(!bot&&a.type!=='end'){audio('ok');toast(s.log.at(-1))}
+ else if(!bot&&a.type!=='end'){
+  audio('ok')
+  if(pref.coach&&firstDelivery&&s.round===1){
+   toast('首航完成 · 繁荣 +1'+(!s.flags.reserve?'。还能免费接 1 单。':'')+(!s.flags.card&&p().cards.includes('lucky')?'「幸运订单」可再加 1 次行动。':''),4000)
+  }else toast(s.log.at(-1))
+ }
  if(!bot&&a.type==='draw')show('cards')
  next()
  return true
@@ -467,6 +485,7 @@ function cmd(str){
   let k=op==='toggleRank'?'rank':op
   pref[k]=!pref[k];write(prefKey,pref);render();if(k==='sound')audio('ok')
   break}
+ case 'uncoach':pref.coach=false;write(prefKey,pref);render();show('hint');break
  case 'roll':roll();break
  case 'skip':skip();break
  case 'do':progress({type:x,id:y?['deliver','reserve'].includes(x)?+y:y:undefined,to:z?+z:undefined});break

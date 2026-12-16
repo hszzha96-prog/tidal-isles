@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('request',lambda r:errors.append(r.url) if r.url.startswith(('http:','https:')) else None)
  page.set_default_timeout(9000)
- page.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'TidalIsles-1.2.html').resolve().as_uri())
+ page.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'TidalIsles-1.3.html').resolve().as_uri())
  assert page.evaluate('typeof window.test')=='undefined'
  def click(cmd):page.locator(f'button[data-cmd="{cmd}"]:visible').first.click()
  click('open:settings')

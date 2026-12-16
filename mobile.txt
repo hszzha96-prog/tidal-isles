@@ -1,0 +1,11 @@
+New game passed 12 sizes
+After roll passed 12 sizes
+Bridge with undo passed 12 sizes
+First delivery passed 12 sizes
+Three-material order passed 12 sizes
+Touch: first voyage via menus & advice, undo and reload, lucky card & reserve OK
+13 panels 320 568 OK
+13 panels 568 320 OK
+13 panels 844 390 OK
+Long name and undo passed 12 sizes
+Settings opt-out & opt-in, persistent across reload OK

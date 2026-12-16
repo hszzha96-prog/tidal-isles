@@ -1,0 +1,30 @@
+✔ Opening, phase gates and finite action allowance (18.217211ms)
+✔ Dice pay all matching buildings, active bank and high-tide hotel (0.933848ms)
+✔ Land and sea links are exclusive to the right tide, persistent and score once (1.10159ms)
+✔ Contract requires tide, stock and advance payment. Toll recipient is paid once (1.780024ms)
+✔ Only the port fee reaches a lender under fog. Deep-water port remains usable at either tide (0.367795ms)
+✔ Closure covers exactly the target’s next turn, including round wrap (1.147771ms)
+✔ Free market and bilateral trade have separate turn caps. Trades conserve every good (3.358833ms)
+✔ Computer counteroffer respects outstanding cargo and never spends unavailable stock (0.419432ms)
+✔ Insurance covers a single overdue contract. Uninsured fines cannot make gold negative (0.31858ms)
+✔ Card hand limit, free play, storm release, and rain gathering (0.573524ms)
+✔ Workshops and processing pay exact costs. Buildings require available land (0.61715ms)
+✔ Finale waits for all seats and ranks by score, delivered orders, then gold (0.612944ms)
+✔ Full games, deterministic replay, legal AI, and no changes from looking ahead (811.667774ms)
+✔ Random legal play explores unprofitable branches and round transitions (81.027444ms)
+✔ Ebb shoal bonus rotates, stacks with rain and disappears at high tide (0.591331ms)
+✔ 1.0 saved history replays exactly, including log, orders and RNG (1.087459ms)
+✔ Final turn can expand then build the landmark before a gold sale (9.231916ms)
+✔ Final delivery breaks a score tie before gold, even with over 28 coins (0.574967ms)
+✔ Final turn uses insurance for an expiring order and sells surplus goods (0.292832ms)
+✔ Zoom follows the closest projected port inside an elliptical coast (0.751994ms)
+✔ Zoom framing returns smoothly to the board and never overshoots (0.568136ms)
+✔ Rotated labels avoid HUD, boundaries and each other at 720 bearings per size (50.122787ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1095.719368

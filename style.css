@@ -66,7 +66,7 @@ nav{gap:9px}
 #panel,dialog{background:radial-gradient(ellipse at 45% 10%,#fffbefef,transparent 67%),repeating-linear-gradient(42deg,#d6c59912 0 1px,transparent 1px 5px),var(--paper)}
 #panel{position:relative;z-index:2;box-shadow:-4px 0 18px #0f313942;display:flex;flex-direction:column;overflow:auto;min-height:0;border-left:2px solid #c2ac76;padding:var(--gap);padding-bottom:14px}
 #panel>*{flex-shrink:0}
-.porthead,.vp,.status,.status span,.portname .name,.sectiontitle,.items,.items>span,.price,.chip,.contractTop,.configline,.hint,.line,.row,.dhead,.bar,.options,.intro,.tradegrid>div>div,.names label{display:flex;align-items:center}
+.porthead,.vp,.status,.status span,.portname .name,.sectiontitle,.items,.items>span,.price,.chip,.contractTop,.configline,button.hint,.line,.row,.dhead,.bar,.options,.intro,.tradegrid>div>div,.names label{display:flex;align-items:center}
 .porthead{gap:13px}
 .avatar{width:60px;height:60px;display:grid;place-items:center;background:radial-gradient(#fffcdf,#f5d9ac);border:2px solid var(--color);border-radius:50%;box-shadow:0 0 0 3px #f9f1da,0 0 0 4px #c9b17e}
 .portname{min-width:0}
@@ -106,8 +106,8 @@ nav{gap:9px}
 .action small{position:absolute;top:6px;right:8px;min-width:19px;background:#c85c34;color:white;border-radius:15px;letter-spacing:0;line-height:19px;font-size:11px}
 .action:hover:not(:disabled),.contract:hover:not(:disabled){transform:translateY(-2px);border-color:#b4975e;box-shadow:0 4px 0 #c3ac79,0 7px 18px #6150251c}
 .footbox{margin-top:auto;padding-top:19px}
-.hint{gap:10px;text-align:left;color:#54675f;font-size:13px;line-height:1.65;min-height:45px;margin:0 0 13px}
-.hint svg{color:#a3692c}
+button.hint{gap:10px;text-align:left;color:#54675f;font-size:13px;line-height:1.65;min-height:45px;margin:0 0 13px}
+button.hint svg{color:#a3692c}
 .cta{background:linear-gradient(#e07645,#bf492c);border:1px solid #ac4226;border-radius:13px;color:#fff9df;box-shadow:inset 0 1px #f8ae7a,0 4px 0 #873622,0 6px 11px #60382322;font-weight:800;font-size:19px;letter-spacing:3px;gap:13px;width:100%;height:58px;text-shadow:0 1px #833d25}
 .cta .dice{transform:rotate(-12deg);filter:drop-shadow(0 2px 0 #d7b895)}
 .cta.remain,.cta.bot{background:linear-gradient(#277c79,#135459);box-shadow:inset 0 1px #76aca7,0 4px #103841;border-color:#184450;font-size:17px}
@@ -184,7 +184,7 @@ li{margin:7px 0}
 .action .pic{width:37px;height:37px}
 .actiongrid{gap:9px}
 .footbox{padding-top:13px}
-.hint{font-size:12px;min-height:34px;margin-bottom:8px}
+button.hint{font-size:12px;min-height:34px;margin-bottom:8px}
 .configline{margin-top:15px}
 .cta{height:49px}
 .contract{padding:10px 14px}
@@ -213,11 +213,11 @@ nav .iconbtn{width:33px;height:33px}
 .portname{display:flex;gap:6px;align-items:center;flex-direction:row-reverse}
 .portname .name{font-size:20px}
 .portname small{font-size:11px;letter-spacing:0}
-.pending,.choices{margin-top:10px}.hint{display:none}
+.pending,.choices{margin-top:10px}button.hint{display:none}
 .action{flex-direction:row}.action .pic{width:31px;height:31px}.action small{top:-4px;right:-4px}
 .footbox{padding-top:16px}
 }
-@media(max-width:800px){
+@media(max-width:800px), (orientation:landscape) and (max-height:520px){
 :root{--top:99px;--gap:13px}
 main{grid-template-columns:1fr;grid-template-rows:var(--top) minmax(205px,1fr) auto;overflow:auto}
 header{display:grid;grid-template-columns:1fr auto;grid-template-rows:54px 44px;padding:0 var(--gap)}
@@ -231,7 +231,7 @@ nav{grid-area:1/2;gap:7px}
 .resource .pic{width:26px;height:26px}
 #panel{border-left:0;border-top:2px solid #c9ae75;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"player status" "orders orders" "choices choices" "bottom bottom";gap:11px;padding:12px 14px calc(9px + env(safe-area-inset-bottom));overflow:visible}
 .porthead{grid-area:player;gap:9px}
-.avatar,.track,.pending .sectiontitle,.choices .sectiontitle,.hint{display:none}
+.avatar,.track,.pending .sectiontitle,.choices .sectiontitle,button.hint{display:none}
 .portname{display:flex;align-items:center;gap:6px}
 .portname .name{font-size:18px;gap:1px}
 .portname small{font-size:11px;letter-spacing:0}
@@ -253,8 +253,8 @@ nav{grid-area:1/2;gap:7px}
 .footbox{grid-area:bottom;padding-top:2px;display:grid;grid-template-columns:1fr auto;gap:6px}
 .cta{height:45px;font-size:17px;border-radius:10px}.cta svg{width:23px}
 .configline{margin:6px 0 0;grid-row:2;grid-column:1/-1;font-size:11px}
-.hint{grid-column:2;grid-row:1;display:grid;border:1px solid #cbbc96;border-radius:10px;background:#fffaea;width:44px;height:44px;margin:0;place-items:center}
-.hint span{display:none}.hint svg{height:22px;width:22px}
+button.hint{grid-column:2;grid-row:1;display:grid;border:1px solid #cbbc96;border-radius:10px;background:#fffaea;width:44px;height:44px;margin:0;place-items:center}
+button.hint span{display:none}button.hint svg{height:22px;width:22px}
 .cta{grid-area:1/1}
 .tools{bottom:8px;left:8px;gap:1px;padding:2px}
 .tools button{width:29px;height:29px}.tools svg{width:16px}
@@ -299,11 +299,11 @@ td,th{padding:8px 3px}
 @media(max-width:380px){.contractTop small,.portname small{display:none}.items{gap:4px}#panel{padding-left:9px;padding-right:9px}.tradegrid .pic{width:16px;height:16px}.step{width:22px}.tradegrid .chip{font-size:13px}.action .pic{width:26px;height:26px}}
 @media(max-height:700px) and (max-width:800px){#panel{gap:8px;padding-top:6px;padding-bottom:5px}.contract{padding:6px 10px;min-height:38px}.action .pic{width:25px;height:25px}}
 .mobileUndo{display:none}
-@media (max-width:800px){.mobileUndo{display:inline-flex;min-width:25px;height:26px}}
-@media (max-height:646px) and (min-width:801px){
-.hint{display:flex;margin-bottom:4px;min-height:30px}
+@media (max-width:800px), (orientation:landscape) and (max-height:520px){.mobileUndo{display:inline-flex;min-width:25px;height:26px}}
+@media (min-height:521px) and (max-height:646px) and (min-width:801px){
+button.hint{display:flex;margin-bottom:4px;min-height:30px}
 }
-@media (max-width:800px) and (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (min-width:520px) and (max-height:520px){
  main{display:grid;grid-template-columns:1fr 260px;grid-template-rows:54px minmax(0,1fr)}
  header{grid-template-columns:auto 1fr auto;grid-template-rows:54px}
  #stock,nav{grid-area:auto}
@@ -312,12 +312,12 @@ td,th{padding:8px 3px}
  #panel{overflow:auto;grid-template-rows:auto auto 1fr auto;gap:6px}
  .actiongrid{grid-template-columns:repeat(3,1fr)}
  .action{flex-direction:row}.action .pic{width:25px;height:25px}
- .hint{min-height:35px;height:35px}.cta{height:36px}
+ button.hint{min-height:35px;height:35px}.cta{height:36px}
 }
 .desc>svg{vertical-align:middle;display:inline-block}
 .find{position:absolute;left:0;top:0;pointer-events:auto;gap:2px;background:#fff4cd;border:1px solid #c18d36;color:#754918;box-shadow:0 1px 6px #174a53a3;border-radius:18px;padding:3px 7px 3px 5px;font-size:12px}
 .find:after{content:'';position:absolute;top:100%;left:50%;border:5px solid transparent;border-top-color:#fff4cd;transform:translateX(-50%)}
-@media(max-width:800px){.find{padding:2px 5px;font-size:10px}.find .pic{width:16px;height:16px}}
+@media(max-width:800px), (orientation:landscape) and (max-height:520px){.find{padding:2px 5px;font-size:10px}.find .pic{width:16px;height:16px}}
 #panel .portname,.rline,.victory h2,.name,.row .grow{overflow-wrap:anywhere}
 @media(max-width:550px){.portname .name{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.portname .name svg{display:none}.rline{max-width:116px}}
 .livehead,.livehead b,.liveaction,.liverow,.record{display:flex;align-items:center;gap:10px}
@@ -330,7 +330,7 @@ td,th{padding:8px 3px}
 .liverow{margin-top:10px}
 .liverow>*{flex:1}
 .watching #panel .feed{min-height:0;overflow:auto;flex-shrink:1}
-@media(max-width:800px){
+@media(max-width:800px), (orientation:landscape) and (max-height:520px){
 .watching #panel{display:flex;padding:12px;gap:9px}
 .livehead{margin:0;padding-bottom:6px}
 .liveaction{margin:0;padding:6px 10px;min-height:55px;font-size:13px}
@@ -348,7 +348,7 @@ td,th{padding:8px 3px}
 #labels button,.rose{transition-property:background-color,box-shadow,filter}
 .label span,.rline span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:9em}
 .rline span{max-width:8em}
-@media(max-width:800px){
+@media(max-width:800px), (orientation:landscape) and (max-height:520px){
  .label span,.rline span{max-width:5em}
  .rline{flex-wrap:nowrap}
 }
@@ -365,4 +365,107 @@ td,th{padding:8px 3px}
  .rose{width:54px;height:54px;bottom:6px;right:6px}
  .tools{padding:2px;gap:1px}
  .tools button{width:30px;height:30px}
+}
+/* First voyage. The suggestion never substitutes for the normal controls. */
+.action.suggested{border-color:#217876;box-shadow:inset 0 0 0 1px #217876,0 3px #87aea0;background:linear-gradient(#f5fff1,#d9eddb);color:#144f4b}
+button.hint.lesson{display:flex;background:#e2efdf;border:1px solid #aac8b2;border-radius:10px;width:100%;padding:7px 9px;gap:7px;color:#174c4c;line-height:1.3;font-weight:600}
+.lesson b{white-space:nowrap;background:#246763;color:#fff9de;border-radius:6px;font-size:11px;padding:4px 6px}
+.lesson svg{margin-left:auto;color:#246763}
+button.hint.lesson span{display:block}
+@media(max-width:800px), (orientation:landscape) and (max-height:520px){
+ .footbox.guided{grid-template-columns:1.1fr 1fr}
+ .footbox button.lesson{grid-area:1/1;width:auto;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:1px 2px;justify-items:start;align-content:center;height:45px;padding:3px 7px;min-height:0}
+ .lesson b{background:none;color:#1e6459;font-size:11px;padding:0;letter-spacing:.6px}
+ .lesson span{font-size:12px;text-align:left;white-space:nowrap}
+ .lesson svg{grid-area:1/2/3/3;width:13px;height:13px}
+ .lesson+.cta{grid-area:1/2;font-size:16px;gap:5px;letter-spacing:1px}
+ .lesson+.cta svg{width:19px}
+ .status,.status span,.contractTop b,.items .chip,.portname small{white-space:nowrap}
+ .status{gap:6px}
+ .status span{gap:4px}
+ .status .mobileUndo{width:32px;height:32px;border-radius:8px;background:#e6e8d6}
+ .porthead,.portname,.contractTop,.pending,.items,.footbox{min-width:0}
+ .portname .name{max-width:clamp(76px,25vw,130px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ .portname .name svg{display:none}
+ .contractTop b{letter-spacing:0}
+ .contract .items .price,.contract .items>span{flex-wrap:nowrap}
+ .contract .chip{gap:1px}
+ .contract .items{gap:5px}
+ .contract.empty{font-size:13px}
+ .configline button{min-height:30px}
+ .configline{margin-top:2px}
+ .configline span{font-size:11px}
+ .configline .link{font-size:12px}
+ .bar{gap:6px;flex-wrap:wrap}
+ .bar .chip{white-space:nowrap;flex-wrap:nowrap}
+ .tradegrid .step{min-height:34px}
+}
+@media(max-width:380px){
+ .porthead{gap:5px}
+ .contract{padding-left:7px;padding-right:7px}
+ .contract .items .pic{width:17px;height:17px}
+ .contract .items .price,.contract .items>span{gap:3px}
+ .lesson span{font-size:11px}
+ button.hint.lesson svg{width:11px}
+ button.hint.lesson{padding:3px 5px}
+ .status .mobileUndo{width:29px}
+}
+@media(orientation:landscape) and (min-width:520px) and (max-height:520px){
+ main{grid-template-columns:minmax(0,1fr) clamp(260px,37vw,345px);grid-template-rows:48px minmax(0,1fr)}
+ header{grid-template-rows:46px;padding:0 8px;gap:4px}
+ .brand>.pic{width:34px;height:34px}
+ .resource{gap:3px}
+ .resource .pic{width:24px;height:24px}
+ .resource strong{font-size:16px}
+ #panel{padding:6px 9px;grid-template-columns:minmax(0,1fr) auto;gap:7px;grid-template-rows:auto auto 1fr auto}
+ #panel .porthead{gap:3px}
+ .portname .name{max-width:min(20vw,98px);font-size:16px}
+ .status{height:28px}
+ .vp .pic{width:18px;height:18px}
+ .vp b{font-size:17px}
+ .contract{padding:6px;min-height:38px}
+ .contractTop b{font-size:14px}
+ .contract .items .price,.contract .items>span,.contract .items{gap:3px}
+ .contract .items .pic{width:16px;height:16px}
+ .contract .items .chip{font-size:12px}
+ .contract .items>svg{width:13px}
+ .actiongrid{height:100%;gap:6px;grid-template-rows:repeat(2,minmax(34px,1fr))}
+ .action{font-size:12px;gap:4px;padding:3px}
+ .footbox{gap:5px}
+ button.hint,.cta,.footbox button.lesson{height:42px;min-height:0}
+ .footbox button.lesson{padding:3px 5px;grid-template-columns:1fr}
+ .lesson span{font-size:11px}
+ .lesson svg{display:none}
+ .lesson+.cta{font-size:14px;gap:3px;letter-spacing:0}
+ .configline{margin:0}
+ .configline button{min-height:26px}
+ .watching #panel{gap:6px;padding:8px}
+ .watchcontrols{flex-wrap:wrap}
+ .watchcontrols .options,.liverow{width:100%}
+ .dhead{padding:5px 14px}
+ .dhead h2{font-size:18px}
+ .bar{padding:5px 14px}
+ #body{padding:3px 14px 12px}
+ .row,.line{padding:8px 0}
+ .row>.pic{width:34px;height:34px}
+ .options{margin:5px 0}
+}
+@media(orientation:landscape) and (max-width:610px) and (max-height:520px){
+ nav{gap:3px}
+ .resource .pic{width:20px;height:20px}
+ .resource strong{font-size:14px}
+ .resource{gap:1px}
+ .brand>.pic{width:30px;height:30px}
+}
+dialog:not([open]){display:none}
+@media(max-width:800px), (orientation:landscape) and (max-height:520px){
+ .status{padding-right:3px}
+ .action small{right:0}
+}
+/* Leave room for camera cutouts and the home indicator in fullscreen. */
+@media(orientation:landscape) and (max-height:520px){
+ main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(orientation:portrait) and (max-width:800px){
+ main{padding-top:env(safe-area-inset-top)}
 }
