@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-title" content="潮汐群岛" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="artifact-thumbnail" href="thumb.jpg" />
-    <meta name="claude:search" content="潮汐群岛 Tidal Isles 是一款手绘墨线风格的海岛经营桌游，进入后先到港务大厅，查看港主等级、钻石、成长航线、船坞商会和航海档案。对局中掷骰收集鲜鱼、木材、矿石，趁潮汐涨落修桥开航，把货物运往灯塔城，材料、订单和商会卡以卡牌形式拖动打出。获胜或亚军可得钻石，用来解锁画风、船帆、卡框与新玩法，进度可云端备份。">
+    <meta name="claude:search" content="潮汐群岛 Tidal Isles 是一款手绘墨线风格的海岛经营桌游，进入后先到港务大厅，查看港主等级、钻石、成长航线、船坞商会和航海档案。对局中亲手掷出立体骰子收集鲜鱼、木材、矿石，趁潮汐涨落修桥开航，把货物运往灯塔城；每轮翻开一张随机事件卡并做出抉择，电脑对手会开口说话、主动找你做交易，点自己的岛弹出行动转盘，岛上有居民走动、货船往来。材料、订单和商会卡以卡牌形式拖动打出。获胜或亚军可得钻石，用来解锁画风、船帆、卡框与新玩法，进度可云端备份。">
     <style>
       :root {
         --ink: #173c43;
@@ -2703,6 +2703,113 @@
       body.fr-gold .hcard .gem { background: #f4bb4f; }
       body.fr-chart .hcard, body.fr-chart .bcard:not(.sitem) { background: repeating-linear-gradient(0deg, #e3eff7 0 7px, #d6e7f2 7px 8px), #e3eff7; }
       body.fr-chart .hcard::before { opacity: .8; }
+
+      /* ===== 1.7 · 活潮版 ===== */
+      .tapink { position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 2.5px solid #2f2723; pointer-events: none; animation: tapink .5s ease-out forwards; }
+      @keyframes tapink { from { transform: scale(.2); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
+      .action:not(:disabled):active, .soft:not(:disabled):active, .primary:not(:disabled):active, .option:active, .lb-tile:active, .rad-i:active, .opt:not(:disabled):active, .iconbtn:active { transform: translateY(2px) scale(.96); box-shadow: 0 1px 0 #2f2723; transition: transform .05s; }
+      #board.shake { animation: shake .35s cubic-bezier(.36,.07,.19,.97); }
+      #board.shakebig { animation: shake .6s cubic-bezier(.36,.07,.19,.97); }
+      @keyframes shake { 10%, 90% { translate: -1px 0; } 20%, 80% { translate: 3px 1px; } 30%, 50%, 70% { translate: -5px -1px; } 40%, 60% { translate: 5px 1px; } }
+      /* 卡牌倾斜与高光 */
+      #hand .hcard:hover { transform: translate(var(--tx), calc(var(--cw) * -0.95)) perspective(600px) rotateX(var(--ty2, 0deg)) rotateY(var(--tx2, 0deg)) scale(1.32); }
+      .hcard::after, .bcard::after, .evcard::after, .opt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s;
+        background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), #ffffffaa, #fff0 45%); mix-blend-mode: soft-light; }
+      .hcard:hover::after, .bcard:hover::after, .evcard:hover::after, .opt:hover::after { opacity: 1; }
+      .bcard.can:hover { transform: translateY(-6px) perspective(700px) rotateX(var(--ty2, 0deg)) rotateY(var(--tx2, 0deg)); }
+      .hcard.evt { background: linear-gradient(160deg, #f6f0ff, #e2d7fb); --tc: #c9b9f2; animation: readyGlow2 1.4s ease-in-out infinite; }
+      .hcard.evt .gem { background: #8b7fd1; color: #fff; }
+      @keyframes readyGlow2 { 50% { box-shadow: 0 3px 0 #2f2723, 0 0 0 4px #8b7fd1, 0 0 26px 6px #8b7fd1aa; } }
+      /* 3D 骰子 */
+      .dice3d { position: fixed; left: 0; top: 0; width: var(--sz); height: var(--sz); perspective: 500px; z-index: 8; filter: drop-shadow(0 10px 6px #2f272340); }
+      .dice3d .cube { position: absolute; inset: 0; transform-style: preserve-3d; }
+      .df { position: absolute; inset: 0; background: #fffcf2; border: 2.5px solid #2f2723; border-radius: 18%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 14%; box-shadow: inset 0 -4px 0 #e9dfc9; backface-visibility: hidden; }
+      .df b { width: 74%; height: 74%; margin: auto; border-radius: 50%; background: #2f2723; }
+      .df.f1 b { background: #e8604c; width: 90%; height: 90%; }
+      .df.f1 { transform: translateZ(calc(var(--sz) / 2)); }
+      .df.f6 { transform: rotateY(180deg) translateZ(calc(var(--sz) / 2)); }
+      .df.f3 { transform: rotateY(90deg) translateZ(calc(var(--sz) / 2)); }
+      .df.f4 { transform: rotateY(-90deg) translateZ(calc(var(--sz) / 2)); }
+      .df.f2 { transform: rotateX(90deg) translateZ(calc(var(--sz) / 2)); }
+      .df.f5 { transform: rotateX(-90deg) translateZ(calc(var(--sz) / 2)); }
+      .dicenum { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); font: 900 22px/1 Georgia, serif; color: #2f2723; background: #fbe7a6; border: 2px solid #2f2723; border-radius: 12px; padding: 2px 9px; animation: cardPop .4s cubic-bezier(.3,1.8,.5,1); }
+      /* 横幅 */
+      .banner { position: fixed; transform: translate(-50%, -50%); z-index: 9; text-align: center; padding: 10px 46px 12px; background: #fffcf2; border: 2.5px solid #2f2723; box-shadow: 0 5px 0 #2f2723, 0 18px 40px #2f272340;
+        clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%); animation: bannerIn .5s cubic-bezier(.2,1.4,.5,1) both; }
+      .banner b { display: block; font: 900 30px/1.1 var(--serif); letter-spacing: 8px; }
+      .banner small { font-size: 13px; color: #6e6357; letter-spacing: 2px; }
+      .banner.high { background: linear-gradient(#e3f3fb, #fffcf2); } .banner.low { background: linear-gradient(#f8ecd0, #fffcf2); }
+      .banner.mine { background: #fbe7a6; }
+      .banner.out { animation: bannerOut .42s ease-in forwards; }
+      @keyframes bannerIn { from { transform: translate(-150%, -50%) rotate(-4deg); opacity: 0; } }
+      @keyframes bannerOut { to { transform: translate(60%, -50%) rotate(3deg); opacity: 0; } }
+      /* 事件卡 */
+      .evreveal { position: fixed; z-index: 9; transform: translate(-50%, -50%); perspective: 900px; cursor: pointer; }
+      .evreveal .evcard { animation: evFlip .7s cubic-bezier(.2,1.2,.4,1) both; }
+      .evreveal.out { animation: evOut .4s ease-in forwards; }
+      @keyframes evFlip { from { transform: rotateY(180deg) scale(.4); opacity: 0; } 60% { opacity: 1; } }
+      @keyframes evOut { to { transform: translate(-50%, -120%) scale(.6); opacity: 0; } }
+      .evcard { position: relative; width: 210px; min-height: 270px; padding: 30px 16px 14px; border: 2.5px solid #2f2723; border-radius: 18px; background: linear-gradient(#fffaf0, #f5e6c6); box-shadow: 0 6px 0 #2f2723, 0 0 0 6px #fffcf2, 0 0 0 8px #2f2723, 0 30px 60px #2f272355;
+        display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; color: #2f2723; transform-style: preserve-3d; }
+      .evcard.choice { background: linear-gradient(#f6f0ff, #e6dcfb); }
+      .evcard.ev-pirates, .evcard.ev-seamonster { background: linear-gradient(#fde3da, #f6c9bb); }
+      .evtag { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: #2f2723; color: #fffcf2; font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: 3px; padding: 3px 12px; border-radius: 10px; white-space: nowrap; }
+      .evart { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: #fffcf2; border: 2px solid #2f2723; box-shadow: inset 0 -5px 0 #2f272314; }
+      .evcard > b { font: 900 22px var(--serif); letter-spacing: 3px; margin-top: 4px; }
+      .evcard > small { font-size: 13px; color: #5f554b; line-height: 1.45; }
+      .evopts { display: grid; gap: 5px; width: 100%; margin-top: 2px; }
+      .evopts span { font-size: 12px; background: #fffcf2; border: 1.5px solid #2f272355; border-radius: 9px; padding: 3px 6px; }
+      .evopts em { font-style: normal; font-weight: 800; margin-right: 4px; }
+      .bigplay .evcard { width: 100%; min-height: 100%; box-shadow: none; }
+      #evchip { position: absolute; z-index: 3; display: flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border: 2px solid #2f2723; border-radius: 14px; background: #fffcf4; box-shadow: var(--lift); color: #2f2723; text-align: left; max-width: 190px; }
+      #evchip.choice { background: #f1ebfd; }
+      #evchip small { display: block; font-size: 10.5px; color: #7a6f63; } #evchip b { font-size: 14px; white-space: nowrap; }
+      #evchip em { font-style: normal; background: #8b7fd1; color: #fff; border: 1.5px solid #2f2723; border-radius: 9px; font-size: 12px; font-weight: 800; padding: 0 7px; animation: cardPop 1.3s infinite; }
+      #evchip[hidden] { display: none; }
+      /* 对白气泡 */
+      .bubble { position: fixed; z-index: 6; transform: translate(-50%, -100%); max-width: 190px; padding: 6px 12px; background: #fffcf2; border: 2px solid #2f2723; border-radius: 14px; box-shadow: 0 3px 0 #2f2723; font-size: 13px; font-weight: 700; color: #2f2723; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        border-left: 6px solid var(--c); animation: bubIn .35s cubic-bezier(.2,1.6,.5,1) both; pointer-events: none; }
+      .bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; background: inherit; border-right: 2px solid #2f2723; border-bottom: 2px solid #2f2723; transform: translateX(-50%) rotate(45deg); }
+      .bubble { overflow: visible; } .bubble.good { background: #fff3c4; } .bubble.bad { background: #fde0d8; }
+      .bubble.out { animation: bubOut .3s ease-in forwards; }
+      @keyframes bubIn { from { transform: translate(-50%, -60%) scale(.4); opacity: 0; } }
+      @keyframes bubOut { to { transform: translate(-50%, -130%) scale(.9); opacity: 0; } }
+      /* 生产气泡 */
+      .prod { position: fixed; z-index: 5; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 2px; padding: 2px 9px 2px 3px; background: #fffcf2; border: 2px solid #2f2723; border-radius: 16px; box-shadow: 0 2px 0 #2f2723; font: 900 15px Georgia, serif; pointer-events: none; animation: prodUp 1.8s cubic-bezier(.2,.8,.3,1) both; }
+      @keyframes prodUp { 0% { transform: translate(-50%, 10px) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -110px) scale(.9); opacity: 0; } }
+      .vpstar { width: 100%; height: 100%; display: grid; place-items: center; filter: drop-shadow(0 0 8px #f4bb4f); }
+      .vp.vpPulse { animation: cardPop .6s cubic-bezier(.3,1.8,.5,1); }
+      /* 对手交易提议 */
+      #offer { position: fixed; z-index: 12; width: 280px; padding: 12px 14px; background: #fffcf2; border: 2.5px solid #2f2723; border-radius: 18px; box-shadow: 0 6px 0 #2f2723, 0 24px 50px #2f272355; animation: bubIn .4s cubic-bezier(.2,1.5,.5,1) both; transform: none; }
+      @keyframes offerIn { from { transform: scale(.5); opacity: 0; } }
+      #offer { animation: offerIn .4s cubic-bezier(.2,1.5,.5,1) both; }
+      .offhead { display: flex; align-items: center; gap: 6px; } .offhead b { font: 800 16px var(--serif); } .offhead small { margin-left: auto; font-size: 11px; color: #7a6f63; }
+      #offer p { margin: 6px 0 8px; font-size: 14px; color: #2f2723; }
+      .offrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #f6efdd; border: 1.5px dashed #2f272366; border-radius: 12px; padding: 8px; }
+      .offrow small { display: block; font-size: 11px; color: #7a6f63; }
+      .offbtns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-top: 10px; }
+      /* 抉择 */
+      #choice { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: #2f272333; backdrop-filter: blur(2px); animation: fadeIn .2s; }
+      @keyframes fadeIn { from { opacity: 0; } }
+      .chbox { width: min(460px, 92%); background: #fbf8f1; border: 2.5px solid #2f2723; border-radius: 22px; box-shadow: 0 6px 0 #2f2723; padding: 14px; animation: offerIn .35s cubic-bezier(.2,1.5,.5,1); }
+      .chhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .chhead b { font: 900 20px var(--serif); display: block; } .chhead small { color: #7a6f63; font-size: 12px; } .chhead .iconbtn { margin-left: auto; }
+      .chopts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px 12px; border: 2.5px solid #2f2723; border-radius: 16px; background: linear-gradient(#fffdf6, #f1e8d4); box-shadow: 0 4px 0 #2f2723; text-align: center; color: #2f2723; transition: transform .15s cubic-bezier(.3,1.5,.5,1); }
+      .opt:not(:disabled):hover { transform: translateY(-5px) perspective(600px) rotateX(var(--ty2, 0deg)) rotateY(var(--tx2, 0deg)); background: #fff3c4; }
+      .opt em { font: 900 13px Georgia; font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #8b7fd1; color: #fff; border: 2px solid #2f2723; }
+      .opt b { font: 900 17px var(--serif); } .opt span { font-size: 13px; color: #5f554b; } .opt small { color: #c2412d; font-size: 12px; font-weight: 700; }
+      .opt:disabled { opacity: .55; }
+      /* 岛上转盘 */
+      #radial { position: absolute; z-index: 9; width: 0; height: 0; }
+      .rad-c { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; border: 2.5px dashed #2f2723; background: #fbe7a655; animation: ringPulse 1s infinite; pointer-events: none; }
+      .rad-i { position: absolute; left: 0; top: 0; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; border: 2.5px solid #2f2723; background: #fffcf2; box-shadow: 0 3px 0 #2f2723; display: grid; place-items: center; align-content: center; padding: 0; gap: 0;
+        transform: translate(var(--x), var(--y)); animation: radOut .38s cubic-bezier(.2,1.6,.5,1) var(--d) both; }
+      .rad-i b { font-size: 11px; font-weight: 800; line-height: 1; margin-top: -2px; }
+      .rad-i .pic { margin-top: -4px; }
+      .rad-i:hover { background: #fbe7a6; transform: translate(var(--x), var(--y)) scale(1.12); }
+      @keyframes radOut { from { transform: translate(0, 0) scale(.2); opacity: 0; } }
+      @media (max-width: 800px) { .rad-i { width: 46px; height: 46px; margin: -23px 0 0 -23px; } .rad-i svg { width: 24px; height: 24px; } .rad-i b { font-size: 9.5px; } #offer { width: min(280px, calc(100vw - 20px)); } .banner b { font-size: 22px; } .evcard { width: 180px; min-height: 230px; } }
+      @media (prefers-reduced-motion: reduce) { .rad-i, .banner, .evreveal .evcard, .bubble, .prod { animation: none !important; } }
     </style>
   </head>
   <body>
@@ -2864,6 +2971,21 @@
       fair: { name: "集市日", desc: "获得 1 金，本回合可再进行一次集市买卖。", pack: "cards2" },
     },
     PACKS = ["shipyard", "cards2"],
+    EVS = {
+      springtide: { name: "大潮汛", desc: "本轮赶海多得 1 份原料，公共渡船与驳船运费 +1。", icon: "fish" },
+      fishrun: { name: "鱼汛来了", desc: "本轮鲜鱼卖价 +2。", icon: "fish" },
+      caravan: { name: "商队来访", desc: "本轮集市买入价 -1。", icon: "b_market" },
+      festival: { name: "灯节庆典", desc: "本轮每次交货额外 +2 金。", icon: "b_light" },
+      seamonster: { name: "海怪出没", desc: "本轮公共渡船停航：只能走自家航路，或向别人借道。", icon: "rain" },
+      bigorder: { name: "王室急单", desc: "本轮公开一张高价订单，先接先得，轮末撤回。", icon: "order" },
+      pirates: { name: "海盗盯梢", desc: "海盗盯上了领先的港主：本轮其港口被封锁。", icon: "flag" },
+      bottle: { name: "漂流瓶", desc: "本轮每位港主可在自己回合任选其一：", icon: "shell", ch: [["拆开瓶子", "+2 金"], ["收藏海图", "抽 1 张商会卡"]] },
+      wreck: { name: "落难商船", desc: "本轮每位港主可在自己回合任选其一：", icon: "route", ch: [["出手救援", "付 1 木材，繁荣 +1"], ["打捞货物", "+1 商品"]] },
+      merchant: { name: "远洋商人", desc: "本轮每位港主可在自己回合任选其一：", icon: "goods", ch: [["买下奇货", "付 2 金，+1 商品"], ["卖鱼给他", "付 1 鲜鱼，+3 金"]] },
+      scholar: { name: "测绘学者", desc: "本轮每位港主可在自己回合任选其一：", icon: "b_port", ch: [["请他测绘", "付 2 金，土地 +1"], ["换取样本", "+1 木材、+1 矿石"]] },
+    },
+    evIs = (n, k) => !!n.event && n.event.id === k,
+    evCost = (k, c) => ({ wreck: [{ wood: 1 }, {}], merchant: [{ gold: 2 }, { fish: 1 }], scholar: [{ gold: 2 }, {}] })[k]?.[c] || {},
     hasPack = (n, k) => !!n.packs && n.packs.includes(k),
     cardPool = (n) => Object.keys(Oi).filter((k) => !Oi[k].pack || hasPack(n, Oi[k].pack)),
     Ha = { trade: "交付 3 单", links: "海陆双通", raw: "集齐三种原料产业" },
@@ -2920,7 +3042,7 @@
       for (let i in t) n[i] += e * t[i];
     },
     vn = (n) => n.players[n.active];
-  function Pr({ n = 3, humans: t = 1, target: e = 20, seed: i = 123, level: s = "normal", names: r = [], packs: pk = [] } = {}) {
+  function Pr({ n = 3, humans: t = 1, target: e = 20, seed: i = 123, level: s = "normal", names: r = [], packs: pk = [], events: ev = !1 } = {}) {
     let o = {
       v: 1,
       seed: i >>> 0,
@@ -2944,6 +3066,7 @@
       rolls: [],
     };
     pk.length && (o.packs = pk.filter((k) => PACKS.includes(k)));
+    ev && (o.ev = 1);
     for (let a = 0; a < n; a++) {
       let l = Math.floor((6 * a) / n);
       o.players.push({
@@ -2983,7 +3106,8 @@
     return (
       ((n.high && t === "fish") || (!n.high && t === "wood")) && e--,
       n.weather === "rain" && t === "ore" && e++,
-      { buy: e, sell: Math.max(1, e - 2) + Number(_i(vn(n), "market")) }
+      evIs(n, "caravan") && (e = Math.max(1, e - 1)),
+      { buy: e, sell: Math.max(1, e - 2) + Number(_i(vn(n), "market")) + (evIs(n, "fishrun") && t === "fish" ? 2 : 0) }
     );
   }
   var ri = (n, t) => t.block >= n.round,
@@ -2993,18 +3117,18 @@
       e = n.high && n.weather === "fog" && !_i(t, "light") ? 1 : 0,
       cut = (r) => (n.flags.tailwind ? (r.fee = 0) : _i(t, "shipyard") && (r.fee = Math.max(0, r.fee - 1)), r);
     if (po(n, t)) return [cut({ name: n.high && t.route ? "自营航线" : !n.high && t.bridge ? "自有陆桥" : "深水港", fee: e })];
-    let i = [cut({ name: n.high ? "公共渡船" : "外海驳船", fee: (n.high ? 2 : 3) + e })];
+    let i = evIs(n, "seamonster") ? [] : [cut({ name: n.high ? "公共渡船" : "外海驳船", fee: (n.high ? 2 : 3) + e + +evIs(n, "springtide") })];
     for (let [s, r] of n.players.entries()) s !== n.active && po(n, r) && i.push(cut({ to: s, name: r.name + " · 借道", fee: r.toll + e }));
     return i.sort((s, r) => s.fee - r.fee);
   }
-  var Fi = (n, t) => t.gold + Number(t.tide === "high" || (t.tide === "any" && n.high)) + (_i(vn(n), "light") ? 2 : 0),
+  var Fi = (n, t) => t.gold + Number(t.tide === "high" || (t.tide === "any" && n.high)) + (_i(vn(n), "light") ? 2 : 0) + (evIs(n, "festival") ? 2 : 0),
     Bi = (n, t) => t.tide === "any" || t.tide === (n.high ? "high" : "low"),
     Ga = (n) => [
       n.buildings.filter((t) => t !== "world").reduce((t, e) => t + Rn[e].vp, 0),
       n.orderVP,
       +n.bridge + 2 * n.route,
       _i(n, "world") ? 5 : 0,
-      n.ach.length,
+      n.ach.length + (n.evVP || 0),
     ],
     Wa = (n, t) => {
       let e = vn(n),
@@ -3063,6 +3187,20 @@
               ? "需指定未封港的对手"
               : ""
           : "没有此卡";
+    if (i === "event") {
+      let E = n.event && EVS[n.event.id];
+      return !E?.ch
+        ? "本轮没有抉择事件"
+        : r.ev
+          ? "本回合已抉择"
+          : s !== 0 && s !== 1
+            ? "无效选项"
+            : n.event.id === "bottle" && s === 1 && e.cards.length >= 4
+              ? "手牌已满"
+              : Vs(e, evCost(n.event.id, s))
+                ? ""
+                : "缺 " + Cn(Rr(e, evCost(n.event.id, s)));
+    }
     if (!n.ap) return "行动已用完";
     if (i === "draw") return e.cards.length >= 4 ? "手牌已满" : e.gold < 1 ? "需要 1 金币" : "";
     if (i === "gather") return n.high ? "退潮时开放" : r.gather ? "已采集过" : gi.includes(s) ? "" : "无效资源";
@@ -3092,7 +3230,7 @@
     return Vs(e, o.cost) ? "" : "缺 " + Cn(Rr(e, o.cost));
   }
   var Dr = (n) => (n.high ? null : gi[((n.start % 3) + Math.floor(n.round / 2)) % 3]),
-    mo = (n, t) => 2 + +(n.weather === "rain") + +(t === Dr(n)),
+    mo = (n, t) => 2 + +(n.weather === "rain") + +(t === Dr(n)) + +evIs(n, "springtide"),
     Lr = (n) => (_i(n, "factory") ? { cost: { fish: 1, ore: 1 }, qty: 2 } : { cost: { fish: 1, ore: 1, gold: 2 }, qty: 1 });
   function Xa(n) {
     if (n.phase === "over") return [];
@@ -3108,11 +3246,25 @@
     for (let s of Object.keys(Rn)) i("build", s);
     for (let s of ["bridge", "route", "land", "work", "process", "draw", "end"]) i(s);
     for (let s of gi) i("gather", s);
+    n.event && EVS[n.event.id]?.ch && (i("event", 0), i("event", 1));
     for (let s of Ir) (i("buy", s), i("sell", s));
     for (let s of new Set(t.cards)) s === "close" ? n.players.forEach((r, o) => i("card", s, o)) : i("card", s);
     return e;
   }
   var as = (n, t) => t.points - n.points || t.delivered - n.delivered || t.gold - n.gold;
+  function drawEvent(n, l) {
+    n.orders = n.orders.filter((o) => !o.expire || o.expire >= n.round);
+    let k = fo(n, Object.keys(EVS).filter((x) => x !== n.event?.id)),
+      E = EVS[k],
+      who = "";
+    if (((n.event = { id: k, round: n.round }), k === "bigorder"))
+      n.orders.push({ name: "王室急单", need: { goods: 1, ore: 1, wood: 1 }, vp: 3, gold: 9, tide: "any", id: ++n.serial, expire: n.round, royal: 1 });
+    else if (k === "pirates") {
+      let L = n.players.slice().sort(as)[0];
+      L.points > 0 && ((L.block = Math.max(L.block, n.round)), (n.event.to = n.players.indexOf(L)), (who = "：" + L.name + " 被封锁"));
+    }
+    l("事件「" + E.name + "」" + (E.ch ? "：港主可二选一。" : E.desc) + who);
+  }
   function zi(n, t, e = !1) {
     if (vi(n, t)) return !1;
     let i = vn(n),
@@ -3188,7 +3340,8 @@
           (n.round++,
           (n.high = !n.high),
           (n.weather = fo(n, ["sun", "sun", "sun", "rain", "fog"])),
-          l("第 " + n.round + " 轮 · " + (n.high ? "涨潮，陆桥淹没，航线开通。" : "退潮，浅水航线关闭，露出滩涂。"))),
+          l("第 " + n.round + " 轮 · " + (n.high ? "涨潮，陆桥淹没，航线开通。" : "退潮，浅水航线关闭，露出滩涂。")),
+          n.ev && drawEvent(n, l)),
         (n.phase = "roll"),
         (n.die = 0),
         (n.ap = 0),
@@ -3200,7 +3353,7 @@
     if (s === "reserve") {
       let h = n.orders.findIndex((f) => f.id === r),
         u = n.orders[h];
-      (i.orders.push({ ...u, due: n.round + 1 }), (n.orders[h] = ka(n, null, u)), (a.reserve = !0), c("接下「" + u.name + "」"));
+      (i.orders.push({ ...u, due: n.round + 1 }), u.royal ? n.orders.splice(h, 1) : (n.orders[h] = ka(n, null, u)), (a.reserve = !0), c("接下「" + u.name + "」"));
     } else if (s === "buy" || s === "sell") {
       let h = s === "buy" ? 1 : -1,
         u = ls(n, r)[s];
@@ -3225,6 +3378,24 @@
         r === "tailwind" && (a.tailwind = !0),
         r === "fair" && ((a.market = !1), i.gold++),
         c("打出「" + Oi[r].name + "」" + (o ? " → " + o.name : "")));
+    else if (s === "event") {
+      let k = n.event.id;
+      (Ni(i, evCost(k, r), -1), (a.ev = !0));
+      k === "bottle"
+        ? r
+          ? i.cards.push(fo(n, cardPool(n)))
+          : (i.gold += 2)
+        : k === "wreck"
+          ? r
+            ? i.goods++
+            : (i.evVP = (i.evVP || 0) + 1)
+          : k === "merchant"
+            ? r
+              ? (i.gold += 3)
+              : i.goods++
+            : k === "scholar" && (r ? (i.wood++, i.ore++) : (i.land = Math.min(10, i.land + 1)));
+      c("「" + EVS[k].name + "」· " + EVS[k].ch[r][0] + "（" + EVS[k].ch[r][1] + "）");
+    }
     else if ((n.ap--, s === "deliver")) {
       let h = i.orders.splice(
           i.orders.findIndex((f) => f.id === r),
@@ -3360,7 +3531,7 @@
     let i = document.getElementById("board"),
       s = i.clientWidth,
       r = i.clientHeight,
-      o = Array.from(i.querySelectorAll("#climate,#ranks,.tools,.rose"), (m) => ({
+      o = Array.from(i.querySelectorAll("#climate,#ranks,.tools,.rose,#evchip:not([hidden])"), (m) => ({
         left: m.offsetLeft,
         top: m.offsetTop,
         right: m.offsetLeft + m.offsetWidth,
@@ -8417,6 +8588,21 @@ void main() {
     }
     return { render, resize, dispose };
   }
+  function addWalkers(G, W, rt) {
+    let cap = W === 6,
+      n = cap ? 9 : rt.neutral ? 1 : Math.min(10, 2 + 2 * rt.buildings.length),
+      top = cap ? 0.72 : 0.65,
+      rnd = th(5150 + W * 97 + rt.buildings.length * 13),
+      shirts = ["#e8604c", "#5d80d3", "#f4bb4f", "#5fb3a6", "#8b7fd1", "#f0a24a", "#fffcf2"];
+    G.userData.walk = [];
+    for (let k = 0; k < n; k++) {
+      let B = nh();
+      (B.box(0, 0.055, 0, 0.066, 0.1, 0.05, ji(shirts, rnd)), B.box(0, 0.13, 0, 0.052, 0.052, 0.052, "#f3d3b4"));
+      rnd() < 0.45 && B.box(0, 0.166, 0, 0.068, 0.018, 0.068, ji(["#2f2723", "#a2633b", "#fffcf2", "#e8604c"], rnd));
+      let me = B.mesh(!1);
+      (G.add(me), G.userData.walk.push({ m: me, r: (cap ? 1.08 : 0.86) + rnd() * (cap ? 0.62 : 0.24), a: rnd() * 6.283, sp: (rnd() < 0.5 ? -1 : 1) * (0.1 + rnd() * 0.16), ph: rnd() * 9, y: top }));
+    }
+  }
   function ud(n, t = () => {}, e = () => {}) {
     let i = new ra({ canvas: n, alpha: !1, antialias: !0, powerPreference: "high-performance" }),
       s = new aa(),
@@ -8486,6 +8672,7 @@ void main() {
         if (wt !== v[W]) {
           (m[W] && br(m[W]), b[W] && (br(b[W]), (b[W] = null)));
           let Zt = ad(W, rt.color, rt.buildings, rt.neutral);
+          addWalkers(Zt, W, { neutral: rt.neutral, buildings: rt.buildings });
           if ((Zt.position.copy(Rs(W)), (v[W] = wt), (m[W] = Zt), s.add(Zt), Zt.userData.beacon)) {
             let { x: Jt, y: je, z: We } = Zt.userData.beacon,
               Ve = i1();
@@ -8576,8 +8763,36 @@ void main() {
       x = new Xt("#d8dde0"),
       Q = new Xt("#ddeae8"),
       dt = new Xt("#324566");
+    let VOY = [];
+    function voyage(a, b, color) {
+      if (!M || !M.motion || a === b || a == null || b == null) return;
+      let boat = hd(color, !0),
+        A = Rs(a),
+        B = Rs(b),
+        dir = B.clone().sub(A).normalize(),
+        S0 = A.clone().addScaledVector(dir, a === 6 ? 3 : 2.5),
+        E0 = B.clone().addScaledVector(dir, -(b === 6 ? 3.1 : 2.5)),
+        perp = new Tn(-dir.z, 0, dir.x),
+        C0 = S0.clone().add(E0).multiplyScalar(0.5).addScaledVector(perp, 2.1);
+      (boat.scale.setScalar(0.95), s.add(boat), VOY.push({ boat, S0, C0, E0, t0: performance.now(), dur: 2400 + S0.distanceTo(E0) * 110 }), At());
+    }
     function pt() {
-      let U = lt * 0.29;
+      let U = lt * 0.29 + (M.motion ? 0.012 * de(H * 0.6) : 0),
+        now = performance.now();
+      VOY = VOY.filter((v) => {
+        let k = (now - v.t0) / v.dur;
+        if (k >= 1) return (br(v.boat), !1);
+        let e2 = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2,
+          q = 1 - e2,
+          P = v.S0.clone().multiplyScalar(q * q).addScaledVector(v.C0, 2 * q * e2).addScaledVector(v.E0, e2 * e2),
+          D = v.C0.clone().sub(v.S0).multiplyScalar(2 * q).addScaledVector(v.E0.clone().sub(v.C0), 2 * e2);
+        return (v.boat.position.set(P.x, U, P.z), (v.boat.rotation.y = Math.atan2(D.x, D.z)), v.boat.userData.model && (v.boat.userData.model.rotation.z = 0.07 * de(H * 3.1)), !0);
+      });
+      for (let W = 0; W < 7; W++)
+        m[W]?.userData.walk?.forEach((w) => {
+          let a = w.a + H * w.sp;
+          (w.m.position.set(Math.cos(a) * w.r, w.y + Math.abs(de(H * 7 + w.ph)) * 0.012, Math.sin(a) * w.r), (w.m.rotation.y = -a));
+        });
       ((h.uTime.value = H),
         (h.uNight.value = gt),
         (h.uHaze.value = k),
@@ -8766,7 +8981,7 @@ void main() {
         INK.dispose(),
         i.dispose());
     }
-    return { update: qt, zoom: F, rotate: at, reset: I, focus: K, dispose: ft };
+    return { update: qt, zoom: F, rotate: at, reset: I, focus: K, dispose: ft, voyage };
   }
   var ns = Math.PI * 2;
   function to(n) {
@@ -10575,7 +10790,8 @@ void main() {
     )
       throw Error();
     return { n: n.n, humans: n.humans, target: n.target, seed: n.seed >>> 0, level: n.level, names: n.names.map(Bd).slice(0, n.n),
-      ...(Array.isArray(n.packs) && n.packs.length ? { packs: n.packs.filter((k) => PACKS.includes(k)) } : {}) };
+      ...(Array.isArray(n.packs) && n.packs.length ? { packs: n.packs.filter((k) => PACKS.includes(k)) } : {}),
+      ...(n.events ? { events: !0 } : {}) };
   }
   function kd(n) {
     if (!n || n.v !== 1 || !Array.isArray(n.history) || n.history.length > 25e3) throw Error();
@@ -10614,7 +10830,7 @@ void main() {
   var Ia = rn.load();
   Ia && ((Y = Ia.g), (we = Ia.c), (fi = Ia.h));
   Y && we.humans > 1 && Y.phase === "roll" && !vn(Y).bot && (Wn = !0);
-  Y || ((we = { n: 3, humans: 1, names: [], seed: lh(), target: 20, level: "normal" }), (Y = Pr(we)));
+  Y || ((we = { n: 3, humans: 1, names: [], seed: lh(), target: 20, level: "normal", events: !0 }), (Y = Pr(we)));
   var Gt = () => vn(Y),
     gn = () => Gt().bot && Y.phase !== "over",
     Vd = () => ce.night === "night" || (ce.night === "auto" && Y.round % 4 === 0),
@@ -10630,17 +10846,26 @@ void main() {
         try {
           (Ds ?? (Ds = new (window.AudioContext || window.webkitAudioContext)()),
             Ds.state === "suspended" && Ds.resume(),
-            { tap: [540], ok: [493, 739], win: [392, 493, 587, 784, 988], roll: [190, 250, 142, 223, 132, 335], tide: [329, 392, 493] }[
-              n
-            ].forEach((e, i) => {
+            {
+              tap: [540],
+              ok: [493, 739],
+              win: [392, 493, 587, 784, 988],
+              roll: [190, 250, 142, 223, 132, 335],
+              tide: [329, 392, 493],
+              dice: [210, 300, 180, 260, 150, 240, 130],
+              thud: [98, 73],
+              card: [880, 1175],
+              coin: [1319, 1760],
+              horn: [174, 220],
+            }[n].forEach((e, i) => {
               let s = Ds.createOscillator(),
                 r = Ds.createGain(),
-                o = Ds.currentTime + i * (n === "roll" ? 0.059 : 0.105);
-              ((s.type = n === "roll" ? "triangle" : "sine"),
+                o = Ds.currentTime + i * (n === "roll" || n === "dice" ? 0.059 : n === "card" || n === "coin" ? 0.06 : 0.105);
+              ((s.type = n === "roll" || n === "dice" ? "triangle" : n === "horn" ? "sawtooth" : "sine"),
                 (s.frequency.value = e),
                 r.gain.setValueAtTime(0.001, o),
-                r.gain.exponentialRampToValueAtTime(0.08, o + 0.008),
-                r.gain.exponentialRampToValueAtTime(1e-4, o + (n === "roll" ? 0.08 : n === "tap" ? 0.12 : 0.55)),
+                r.gain.exponentialRampToValueAtTime(n === "horn" ? 0.03 : 0.08, o + 0.008),
+                r.gain.exponentialRampToValueAtTime(1e-4, o + (n === "roll" || n === "dice" ? 0.08 : n === "tap" || n === "card" ? 0.12 : n === "horn" ? 0.9 : 0.55)),
                 s.connect(r).connect(Ds.destination),
                 s.start(o),
                 s.stop(o + 0.65));
@@ -10666,6 +10891,7 @@ void main() {
           ((ro = -1), lo());
           return;
         }
+        if (!jt && !gn() && !on.open && !Fs && !an() && s === Gt().slot) return radial(s);
         (jt || !gn()) && !on.open && !Fs && En("isle", String(s));
       },
       i = (s, r) => Ch(s, r, Gt().slot);
@@ -11002,6 +11228,7 @@ void main() {
       me = Y.players.indexOf(v),
       my = v === Gt() && !gn() && !an(),
       list = [
+        ...(my && evChoices() ? [`<div class="hcard evt" data-k="evt" data-id="ev" style="%P%" title="${EVS[Y.event.id].name} · 点开二选一"><i class="gem">!</i><div class="art">${ke(EVS[Y.event.id].icon, 38)}</div><b>${EVS[Y.event.id].name}</b><small>抉择事件</small></div>`] : []),
         ...v.orders.slice().sort((a, b) => a.due - b.due).map((o) => ordCard(o, v, my)),
         ...Hs.map((k) => resCard(k, v[k])),
         ...v.cards.map(chamCard),
@@ -11031,8 +11258,9 @@ void main() {
       let L = LAST || {},
         home = islePt(v.slot),
         city = islePt(6),
-        src = ["deliver", "sell", "buy"].includes(L.type) ? city : L.type === "trade" && L.to != null ? islePt(Y.players[L.to].slot) : L.type === "card" ? boardMid() : home,
-        dst = ["deliver", "sell", "buy"].includes(L.type) ? city : L.type === "end" ? boardMid() : home,
+        other = L.type === "trade" && L.to != null ? islePt(Y.players[L.to === me ? L.by : L.to].slot) : null,
+        src = ["deliver", "sell", "buy"].includes(L.type) ? city : other || (L.type === "card" ? boardMid() : home),
+        dst = ["deliver", "sell", "buy"].includes(L.type) ? city : other || (L.type === "end" ? boardMid() : home),
         j = 0;
       for (let k of Hs) {
         let d = now[k] - prev[k];
@@ -11076,7 +11304,7 @@ void main() {
         dy = ev.clientY - D.y;
       if (!D.on) {
         if (Math.hypot(dx, dy) < 8) return;
-        if (D.k === "res" || !Re("hand").classList.contains("my")) return;
+        if (D.k === "res" || D.k === "evt" || !Re("hand").classList.contains("my")) return;
         startDrag(D);
       }
       let r = D.c.getBoundingClientRect();
@@ -11088,7 +11316,7 @@ void main() {
       let D = DRAG;
       if (!D || ev.pointerId !== D.pid) return;
       if (((DRAG = null), !D.on)) {
-        ev.type === "pointerup" && (Os(), En(D.k === "res" ? "market" : D.k === "ord" ? "orders" : "cards"));
+        ev.type === "pointerup" && (Os(), D.k === "evt" ? openChoice() : En(D.k === "res" ? "market" : D.k === "ord" ? "orders" : "cards"));
         return;
       }
       dropCard(D, ev.clientX, ev.clientY);
@@ -11629,8 +11857,317 @@ ${gem("+" + m.dia, 16)}${m.history?.length ? Ft("lobby:replay:" + m.id, Ae("eye"
       Hn(),
       Tr());
   }
+  // ===== 1.7 · 活潮版：骰子 · 横幅 · 事件 · 岛上转盘 · 生产气泡 · 对手互动 · 触感反馈 =====
+  var FXQ = Promise.resolve(),
+    OFFER = null,
+    OFFERED = {},
+    VPPREV = null,
+    BOTVOICE = [
+      { name: "精明商人", build: ["这块地早就看好了", "又多一份产业", "生意越做越大"], deliver: ["准时交货，信誉第一", "钱袋又鼓了"], close: ["抱歉啦，生意场如战场", "封你一轮，别介意"], blocked: ["谁封了我的港！", "记下了这笔账"], toll: ["欢迎借道，童叟无欺", "过路费收到，多谢惠顾"], trade: ["公平买卖", "这笔划算"], refuse: ["那就下次吧", "再考虑考虑？"], ev: ["机会难得", "这事我有数"], gather: ["退潮正好赶海", "滩涂上全是宝"], royal: ["王室急单归我了！"] },
+      { name: "豪爽船长", build: ["哈哈，盖起来！", "工人们辛苦了！"], deliver: ["满帆！货到了！", "这趟跑得痛快"], close: ["嘿，借你的港口歇一天", "海上规矩，别怪我"], blocked: ["什么？！我的船！", "等着瞧！"], toll: ["随便走，记得付钱", "兄弟，路费到账了"], trade: ["成交！痛快！", "握个手"], refuse: ["罢了罢了", "不换也行"], ev: ["干就完了", "听我的！"], gather: ["拎上桶，赶海去", "今天手气不错"], royal: ["王室的单子我接了！"] },
+      { name: "谨慎学者", build: ["按计划完成第一步", "地基已经验算过了"], deliver: ["按期交付，误差为零", "运输路线最优"], close: ["从概率上讲，这很合理", "暂时封锁一下"], blocked: ["这不在计划内……", "我需要重新计算"], toll: ["通行费已入账", "感谢使用本港航线"], trade: ["数据显示这很公平", "成交"], refuse: ["可以理解", "那就维持原计划"], ev: ["经过推算，选这个", "风险可控"], gather: ["潮汐表说今天合适", "采样完毕"], royal: ["王室订单，价值最高"] },
+    ];
+  var pick = (a) => a[Math.floor(Math.random() * a.length)],
+    voice = (p) => BOTVOICE[(Y.players.indexOf(p) + Y.start) % 3];
+  function fxq(fn) {
+    return (FXQ = FXQ.then(() => new Promise((r) => (moving() ? fn(r) : r())))), FXQ;
+  }
+  // ---- 触感：墨水涟漪、震动、卡牌倾斜 ----
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      let b = e.target.closest("button,.hcard,.lb-tile,.label,.rad-i,.opt");
+      if (!b || b.disabled) return;
+      if ((navigator.vibrate?.(8), !moving())) return;
+      let d = document.createElement("i");
+      ((d.className = "tapink"), (d.style.left = e.clientX + "px"), (d.style.top = e.clientY + "px"), fxLayer().appendChild(d), setTimeout(() => d.remove(), 520));
+    },
+    !0,
+  );
+  document.addEventListener("pointermove", (e) => {
+    let c = e.target.closest?.(".bcard,.hcard,.evcard,.opt");
+    if (!c || !moving()) return;
+    let r = c.getBoundingClientRect(),
+      x = (e.clientX - r.left) / r.width - 0.5,
+      y = (e.clientY - r.top) / r.height - 0.5;
+    (c.style.setProperty("--tx2", (x * 16).toFixed(1) + "deg"), c.style.setProperty("--ty2", (-y * 16).toFixed(1) + "deg"), c.style.setProperty("--gx", (x + 0.5) * 100 + "%"), c.style.setProperty("--gy", (y + 0.5) * 100 + "%"));
+  });
+  function shake(big) {
+    if (!moving()) return;
+    let b = Re("board");
+    (b.classList.remove("shake", "shakebig"), void b.offsetWidth, b.classList.add(big ? "shakebig" : "shake"), navigator.vibrate?.(big ? [30, 40, 30] : 18));
+  }
+  // ---- 3D 骰子 ----
+  var FACE = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] },
+    PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  function diceHtml() {
+    let f = (n, cls) => `<i class="df ${cls}">${PIPS[n].map((p) => `<b style="grid-area:${Math.ceil(p / 3)}/${((p - 1) % 3) + 1}"></b>`).join("")}</i>`;
+    return `<div class="cube">${f(1, "f1")}${f(6, "f6")}${f(3, "f3")}${f(4, "f4")}${f(2, "f2")}${f(5, "f5")}</div>`;
+  }
+  function throwDice(v, slot, small, done) {
+    if (!moving()) return done();
+    let b = Re("board").getBoundingClientRect(),
+      d = document.createElement("div"),
+      sz = small ? 40 : 64,
+      to = slot == null ? { x: b.left + b.width * 0.5, y: b.top + b.height * 0.46 } : islePt(slot),
+      from = small ? { x: to.x + 70, y: to.y + 50 } : { x: b.right - 60, y: b.bottom - 40 };
+    small && slot != null && (to.y -= 70);
+    ((d.className = "dice3d"), d.style.setProperty("--sz", sz + "px"), (d.innerHTML = diceHtml()), fxLayer().appendChild(d));
+    let [rx, ry] = FACE[v],
+      cube = d.firstChild,
+      T = small ? 760 : 1150,
+      P = (p, s = 1) => ({ transform: `translate(${p.x - sz / 2}px,${p.y - sz / 2}px) scale(${s})` }),
+      mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - (small ? 60 : 160) };
+    d.animate(
+      [P(from, 0.5), { ...P(mid, 1.25), offset: 0.42 }, { ...P(to, 1), offset: 0.7 }, { ...P({ x: to.x, y: to.y - (small ? 10 : 22) }, 1.03), offset: 0.82 }, P(to, 1)],
+      { duration: T, easing: "cubic-bezier(.3,.6,.4,1)", fill: "both" },
+    );
+    cube.animate([{ transform: "rotateX(0deg) rotateY(0deg) rotateZ(40deg)" }, { transform: `rotateX(${rx + 720}deg) rotateY(${ry + 540}deg) rotateZ(0deg)`, offset: 0.7 }, { transform: `rotateX(${rx + 720}deg) rotateY(${ry + 720}deg)` }], {
+      duration: T,
+      easing: "cubic-bezier(.2,.7,.3,1)",
+      fill: "both",
+    });
+    (Os("dice"),
+      setTimeout(() => {
+        (burst(to, "#2f2723", !small), small || (shake(), Os("thud")), d.classList.add("landed"));
+        let tag = document.createElement("b");
+        ((tag.className = "dicenum"), (tag.textContent = v), d.appendChild(tag), done());
+      }, T * 0.74),
+      setTimeout(() => d.animate([{ opacity: 1 }, { opacity: 0, transform: d.style.transform }], { duration: 400, fill: "both" }).finished.then(() => d.remove()), T + (small ? 700 : 1200)));
+  }
+  function predictDie() {
+    let g = JSON.parse(JSON.stringify(Y));
+    return (zi(g, { type: "roll" }, !0), g.die);
+  }
+  // ---- 横幅与事件揭晓 ----
+  function banner(title, sub, cls = "") {
+    fxq((done) => {
+      let d = document.createElement("div"),
+        b = Re("board").getBoundingClientRect();
+      ((d.className = "banner " + cls), (d.innerHTML = `<b>${title}</b>${sub ? `<small>${sub}</small>` : ""}`), (d.style.left = b.left + b.width / 2 + "px"), (d.style.top = b.top + b.height * 0.3 + "px"), fxLayer().appendChild(d));
+      (Os("tide"), setTimeout(() => (d.classList.add("out"), setTimeout(() => d.remove(), 450), done()), 1500));
+    });
+  }
+  function evCardHtml(E, k) {
+    return `<div class="evcard ${E.ch ? "choice" : ""} ev-${k}"><i class="evtag">${E.ch ? "抉择事件" : "本轮事件"}</i><div class="evart">${ke(E.icon, 64)}</div><b>${E.name}</b><small>${E.desc}</small>${E.ch ? `<div class="evopts">${E.ch.map((c) => `<span><em>${c[0]}</em>${c[1]}</span>`).join("")}</div>` : ""}</div>`;
+  }
+  function revealEvent(force) {
+    let ev = Y.event;
+    if (!ev || (ev.round !== Y.round && !force)) return;
+    let E = EVS[ev.id];
+    fxq((done) => {
+      let d = document.createElement("div"),
+        b = Re("board").getBoundingClientRect();
+      ((d.className = "evreveal"), (d.innerHTML = evCardHtml(E, ev.id)), (d.style.left = b.left + b.width / 2 + "px"), (d.style.top = b.top + b.height * 0.44 + "px"), fxLayer().appendChild(d));
+      (Os("card"), ["pirates", "seamonster"].includes(ev.id) && setTimeout(() => shake(!0), 380));
+      let close = () => (d.classList.add("out"), setTimeout(() => d.remove(), 420), done());
+      (setTimeout(close, 2600), d.addEventListener("pointerdown", close, { once: !0 }));
+      ev.id === "pirates" && ev.to != null && setTimeout(() => speak(Y.players[ev.to], pick(voice(Y.players[ev.to]).blocked), "bad"), 900);
+    });
+  }
+  // ---- 对手对白气泡 ----
+  function speak(p, txt, cls = "") {
+    if (!moving() || !p) return;
+    let pt = islePt(p.slot),
+      old = fxLayer().querySelector(`.bubble[data-s="${p.slot}"]`);
+    old && old.remove();
+    let d = document.createElement("div");
+    ((d.className = "bubble " + cls), (d.dataset.s = p.slot), (d.textContent = txt), d.style.setProperty("--c", p.color), (d.style.left = pt.x + "px"), (d.style.top = pt.y - 64 + "px"), fxLayer().appendChild(d));
+    setTimeout(() => (d.classList.add("out"), setTimeout(() => d.remove(), 300)), 2100);
+  }
+  // ---- 生产气泡：每座岛冒出收益 ----
+  function prodBubbles() {
+    if (!moving() || !Y.rolls?.length) return;
+    Y.rolls.forEach((f, i) => {
+      let es = Object.entries(f).filter(([, v]) => v);
+      if (!es.length) return;
+      let pt = islePt(Y.players[i].slot);
+      es.forEach(([k, v], j) => {
+        let d = document.createElement("div");
+        ((d.className = "prod"), (d.innerHTML = ke(k, 26) + "<b>+" + v + "</b>"), (d.style.left = pt.x + (j - (es.length - 1) / 2) * 46 + "px"), (d.style.top = pt.y - 40 + "px"), (d.style.animationDelay = i * 90 + j * 70 + "ms"), fxLayer().appendChild(d));
+        setTimeout(() => d.remove(), 1900 + i * 90);
+      });
+    });
+  }
+  // ---- 繁荣星飞向积分 ----
+  function vpCheck() {
+    let v = hv(),
+      me = Y.players.indexOf(v);
+    if (VPPREV && VPPREV.me === me && v.points > VPPREV.p && moving()) {
+      let tgt = Re("panel")?.querySelector(".vp"),
+        r = tgt?.getBoundingClientRect(),
+        to = r ? { x: r.left + 22, y: r.top + r.height / 2 } : boardMid(),
+        n = v.points - VPPREV.p;
+      for (let q = 0; q < Math.min(n, 5); q++)
+        flyCard(islePt(v.slot), to, `<div class="vpstar">${ke("star", 30)}</div>`, { w: 34, delay: q * 120, color: "#f4bb4f", arc: 120, s0: 0.6, s2: 0.8, end: q === 0, done: q ? null : () => (tgt?.classList.remove("vpPulse"), void tgt?.offsetWidth, tgt?.classList.add("vpPulse"), Os("coin")) });
+      floatTxt({ x: to.x, y: to.y - 30 }, "+" + n + " 繁荣", "stamp");
+    }
+    VPPREV = { me, p: v.points };
+  }
+  // ---- 行动之后：把规则结果变成画面 ----
+  function afterAct(a, bot, before) {
+    if (!moving() || jt) return;
+    let p = Y.players[before.active],
+      v = voice(p);
+    if (a.type === "roll") prodBubbles();
+    if (a.type === "deliver") {
+      (pn.voyage?.(p.slot, 6, p.color), Os("horn"));
+      a.to != null && (pn.voyage?.(Y.players[a.to].slot, p.slot, Y.players[a.to].color), Y.players[a.to].bot ? setTimeout(() => speak(Y.players[a.to], pick(voice(Y.players[a.to]).toll) + " +" + Y.players[a.to].toll + "金"), 700) : 0);
+    }
+    if (a.type === "trade" && a.to != null) (pn.voyage?.(p.slot, Y.players[a.to].slot, p.color), pn.voyage?.(Y.players[a.to].slot, p.slot, Y.players[a.to].color));
+    if (a.type === "card" && a.id === "close" && a.to != null) {
+      let t = Y.players[a.to];
+      (shake(!t.bot), t.bot && setTimeout(() => speak(t, pick(voice(t).blocked), "bad"), 500));
+    }
+    if (a.type === "reserve" && before.royal && !bot) Y.players.forEach((q) => q.bot && Math.random() < 0.6 && setTimeout(() => speak(q, pick(["被抢先了！", "唉，晚了一步", "王室急单居然……"]), "bad"), 300 + Math.random() * 600));
+    if (bot) {
+      let t =
+        a.type === "build"
+          ? pick(v.build).replace("这块地", Rn[a.id]?.name || "这块地") + "（" + (Rn[a.id]?.name || "") + "）"
+          : a.type === "bridge"
+            ? "陆桥通车！"
+            : a.type === "route"
+              ? "新航线开张！"
+              : a.type === "land"
+                ? "又扩出两块地"
+                : a.type === "deliver"
+                  ? pick(v.deliver)
+                  : a.type === "reserve"
+                    ? before.royal
+                      ? pick(v.royal)
+                      : "这单我接了"
+                    : a.type === "card"
+                      ? a.id === "close"
+                        ? pick(v.close)
+                        : "打出「" + Oi[a.id].name + "」"
+                      : a.type === "gather"
+                        ? pick(v.gather)
+                        : a.type === "event"
+                          ? pick(v.ev) + "：" + EVS[before.ev].ch[a.id][0]
+                          : a.type === "work"
+                            ? "去码头搬货"
+                            : a.type === "process"
+                              ? "工坊开工"
+                              : a.type === "trade"
+                                ? pick(v.trade)
+                                : "";
+      t && speak(p, t, ["build", "bridge", "route", "deliver"].includes(a.type) ? "good" : "");
+    }
+    if (Y.round !== before.round) (banner("第 " + Y.round + " 轮", (Y.high ? "涨潮 · 航线开放" : "退潮 · 陆桥可通") + " · " + { sun: "晴朗", rain: "阵雨", fog: "海雾" }[Y.weather], Y.high ? "high" : "low"), revealEvent());
+    !gn() && !an() && before.active !== Y.active && Y.phase === "roll" && we.humans === 1 && banner("轮到你了", "点骰子或自己的岛开始掷骰", "mine");
+  }
+  // ---- 对手发起交易 ----
+  function maybeOffer() {
+    let b = Gt(),
+      me = Y.players[0],
+      key = Y.active + ":" + Y.round;
+    if (!b.bot || me.bot || we.humans !== 1 || Y.phase !== "act" || Y.flags.trade || OFFERED[key] || !moving() || an()) return !1;
+    OFFERED[key] = 1;
+    if ((Y.round + Y.active * 3 + Y.start) % 3) return !1;
+    let need = {};
+    for (let o of b.orders) Object.assign(need, Rr(b, o.need));
+    let want = Object.keys(need).find((k) => me[k] >= (k === "goods" ? 1 : 2)) || Object.keys(need).find((k) => me[k] >= 1);
+    if (!want) return !1;
+    let spare = ["fish", "wood", "ore"].filter((k) => k !== want && !need[k] && b[k] >= 2).sort((x, y) => b[y] - b[x])[0],
+      give = spare ? { [spare]: 2 } : b.gold >= 5 ? { gold: want === "goods" ? 5 : 3 } : null;
+    if (!give) return !1;
+    let act = { type: "trade", to: 0, give, take: { [want]: 1 } };
+    if (vi(Y, act)) return !1;
+    return (showOffer(b, act), !0);
+  }
+  function showOffer(b, act) {
+    OFFER = act;
+    let d = document.createElement("div"),
+      pt = islePt(b.slot);
+    ((d.id = "offer"),
+      (d.innerHTML = `<div class="offhead"><i class="dot" style="--color:${b.color}"></i><b>${b.name}</b><small>${voice(b).name}</small></div>
+<p>“${pick(["做笔买卖？", "我缺这个，换不换？", "急用！帮个忙？"])}”</p>
+<div class="offrow"><div class="ogive"><small>他给你</small>${kn(act.give, null, 30)}</div>${Ae("right", 22)}<div class="otake"><small>你给他</small>${kn(act.take, null, 30)}</div></div>
+<div class="offbtns">${Ft("offer:no", "婉拒", "soft")}${Ft("offer:yes", "成交", "primary")}</div>`),
+      fxLayer().appendChild(d));
+    let r = { width: d.offsetWidth, height: d.offsetHeight },
+      B = Re("board").getBoundingClientRect();
+    ((d.style.left = Math.max(Math.max(B.left, 0) + 10, Math.min(Math.min(B.right, innerWidth) - r.width - 10, pt.x - r.width / 2)) + "px"), (d.style.top = Math.max(B.top + 70, pt.y - r.height - 80) + "px"), Os("card"), speak(b, "有笔生意找你！"));
+  }
+  function offerAnswer(yes) {
+    let a = OFFER,
+      b = Gt();
+    if (((OFFER = null), Re("offer")?.remove(), !a)) return;
+    yes && !vi(Y, a) ? (Us(a, !0), Os("coin"), speak(b, pick(voice(b).trade), "good")) : (speak(b, pick(voice(b).refuse)), (pi = setTimeout(nv, 700)));
+  }
+  // ---- 抉择事件：手牌里的事件卡 ----
+  function evChoices() {
+    let E = Y.event && EVS[Y.event.id];
+    if (!E?.ch || gn() || Y.phase !== "act" || Y.flags.ev) return null;
+    return E;
+  }
+  function openChoice() {
+    let E = evChoices();
+    if (!E) return;
+    Re("choice")?.remove();
+    let d = document.createElement("div");
+    ((d.id = "choice"),
+      (d.innerHTML = `<div class="chbox"><div class="chhead">${ke(E.icon, 40)}<div><b>${E.name}</b><small>二选一，不占行动；也可以不选</small></div>${Ft("choice:close", Ae("close", 18), "iconbtn")}</div>
+<div class="chopts">${E.ch
+        .map((c, k) => {
+          let err = vi(Y, { type: "event", id: k });
+          return `<button class="opt" data-cmd="choice:${k}" ${err ? "disabled" : ""}><em>${k ? "B" : "A"}</em><b>${c[0]}</b><span>${c[1]}</span>${err ? `<small>${err}</small>` : ""}</button>`;
+        })
+        .join("")}</div></div>`),
+      Re("board").appendChild(d),
+      Os("card"));
+  }
+  function choicePick(k) {
+    let E = evChoices(),
+      el = Re("choice")?.querySelector(`[data-cmd="choice:${k}"]`);
+    if (!E) return Re("choice")?.remove();
+    let html = `<div class="evcard ev-${Y.event.id}"><i class="evtag">${k ? "B" : "A"}</i><div class="evart">${ke(E.icon, 64)}</div><b>${E.ch[k][0]}</b><small>${E.ch[k][1]}</small></div>`;
+    (Re("choice")?.remove(), bigPlay(html, islePt(Gt().slot), "抉择！", "#8b7fd1", () => Us({ type: "event", id: k })));
+  }
+  function evChip() {
+    let B = Re("board"),
+      c = Re("evchip");
+    c || ((c = document.createElement("button")), (c.id = "evchip"), c.addEventListener("click", () => (Os("tap"), evChoices() ? openChoice() : revealEvent(!0))), B.appendChild(c));
+    let ev = Y.event,
+      E = ev && EVS[ev.id],
+      cl = Re("climate");
+    if (!E || jt || an()) return void (c.hidden = !0);
+    ((c.hidden = !1), (c.style.top = (cl ? cl.offsetTop + cl.offsetHeight + 8 : 110) + "px"), (c.style.left = (cl ? cl.offsetLeft : 20) + "px"));
+    let html = ke(E.icon, 26) + "<span><small>" + (E.ch ? "抉择事件" : "本轮事件") + "</small><b>" + E.name + "</b></span>" + (evChoices() ? "<em>选</em>" : "");
+    c.dataset.h !== html && ((c.dataset.h = html), (c.innerHTML = html), (c.className = E.ch ? "choice" : ""));
+  }
+  // ---- 点击自己的岛：行动转盘 ----
+  function radial(slot) {
+    Re("radial")?.remove();
+    let p = ISLE[slot];
+    if (!p) return;
+    let d = document.createElement("div"),
+      items =
+        Y.phase === "roll"
+          ? [["roll", "dice", "掷骰"]]
+          : [...z1.map(([u, f, q]) => ["open:" + u, f, q]), ...(evChoices() ? [["choice:open", "card", "事件"]] : []), ["finish", "flag", "收工"]];
+    let N = items.length,
+      small = innerWidth < 800,
+      R = N === 1 ? 0 : Math.max(small ? 58 : 84, (small ? 50 : 70) / (2 * Math.sin(Math.PI / N))),
+      Bd = Re("board"),
+      cx = Math.min(Math.max(p.x, R + 34), Math.min(Bd.clientWidth, innerWidth) - R - 34),
+      cy = Math.min(Math.max(p.y - (small ? 30 : 46), R + 34), Bd.clientHeight - R - (small ? 40 : 120));
+    ((d.id = "radial"),
+      (d.style.left = cx + "px"),
+      (d.style.top = cy + "px"),
+      (d.innerHTML =
+        items
+          .map(([c, ic, l], i) => {
+            let ang = -90 + (360 / N) * i;
+            return `<button class="rad-i" data-cmd="${c}" style="--x:${(Math.cos((ang * Math.PI) / 180) * R).toFixed(1)}px;--y:${(Math.sin((ang * Math.PI) / 180) * R).toFixed(1)}px;--d:${i * 28}ms">${ic === "dice" ? Ps(5) : ke(ic, 34)}<b>${l}</b></button>`;
+          })
+          .join("") + '<i class="rad-c"></i>'),
+      Re("board").appendChild(d),
+      Os("tap"));
+    setTimeout(() => document.addEventListener("pointerdown", (e) => e.target.closest("#radial") || Re("radial")?.remove(), { once: !0, capture: !0 }), 0);
+  }
   function Hn() {
-    (document.body.classList.toggle("watching", !!jt), B1(), dh(), jt ? Fa() : V1(), document.body.classList.toggle("still", !ce.motion), renderHand());
+    (document.body.classList.toggle("watching", !!jt), B1(), dh(), jt ? Fa() : V1(), document.body.classList.toggle("still", !ce.motion), renderHand(), vpCheck(), evChip());
   }
   var Ce = (n, t = "") => `<h3>${n}<small>${t}</small></h3>`,
     De = (n) => '<div class="note">' + n + "</div>",
@@ -11888,7 +12425,7 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
         : "") +
       De("任一港主达到 " + Y.target + " 点，当前轮全部港主行动完再结算。同分依次比较交付单数、金币，仍相同则并列。") +
       '<div class="table"><table><thead><tr>' +
-      ["港主", "建设", "订单", "交通", "地标", "成就", "总分"].map((i) => "<th>" + i + "</th>").join("") +
+      ["港主", "建设", "订单", "交通", "地标", "成就·事件", "总分"].map((i) => "<th>" + i + "</th>").join("") +
       "</tr></thead><tbody>" +
       t.map((i) => "<tr><td>" + rs(i) + "</td>" + [...Ga(i), i.points].map((s) => "<td>" + s + "</td>").join("") + "</tr>").join("") +
       "</tbody></table></div>" +
@@ -11971,6 +12508,8 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
               .join(""),
           )
         : "") +
+      Ce("随机事件", "每轮一张事件卡") +
+      ei([["1", "开启"], ["0", "关闭"]].map(([t, e]) => ti("draft:events", t, e, String(me.events ?? 1))).join("")) +
       (["pack_cards2", "pack_shipyard"].some(owns)
         ? Ce("扩展包", "已解锁的玩法") +
           ei(
@@ -12047,7 +12586,7 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
     (jt.game++,
       (jt.step = 0),
       (jt.actions = []),
-      (we = { n: 3, humans: 0, level: "normal", target: 20, names: [], seed: lh() }),
+      (we = { n: 3, humans: 0, level: "normal", target: 20, names: [], seed: lh(), events: !0 }),
       (Y = Pr(we)),
       (ni = null),
       (fi = []),
@@ -12167,7 +12706,7 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
           (rn.status || rn.notice ? De(rn.status || rn.notice) : "") +
           De("自动存档跟随当前浏览器与文件路径。移动或更新游戏前，请先导出进度。") +
           ei(Ft("export", "导出存档", "soft") + Ft("import", "导入存档", "soft"))) +
-      '<p class="center">潮汐群岛 · TIDAL ISLES　1.6 港务大厅版</p>'
+      '<p class="center">潮汐群岛 · TIDAL ISLES　1.7 活潮版</p>'
     );
   }
   function tv() {
@@ -12322,7 +12861,7 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
     if (jt) (["log", "settings", "help", "score", "isle", "tide"].includes(n) || (n = "log"), clearTimeout(pi));
     else if (gn() && !LOBBY && !["log", "settings", "help", "score", "setup", "overwrite", "route", "shop", "records"].includes(n)) return;
     (n === "trade" && !e && (Pe = { type: "trade", to: (Y.active + 1) % we.n, give: {}, take: {} }),
-      n === "setup" && !e && (me = { ...we, names: we.names.slice(), packs: ["cards2", "shipyard"].filter((k) => owns("pack_" + k)) }, me.level === "hard" && !owns("pack_hard") && (me.level = "normal")),
+      n === "setup" && !e && (me = { ...we, names: we.names.slice(), packs: ["cards2", "shipyard"].filter((k) => owns("pack_" + k)), events: we.events === !1 ? 0 : 1 }, me.level === "hard" && !owns("pack_hard") && (me.level = "normal")),
       n === "isle" && ((ro = +t), lo()));
     let i = (e && Re("body")?.scrollTop) || 0;
     ((Bs = n), (hh = t));
@@ -12342,9 +12881,11 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
       an() ? oo || ((oo = !0), settle(), Os("win"), En("end")) : gn() ? (pi = setTimeout(nv, ce.speed ? 560 / ce.speed : 0)) : Wn && En("handoff"));
   }
   function Us(n, t = !1) {
-    LAST = { type: n.type, id: n.id, to: n.to };
+    LAST = { type: n.type, id: n.id, to: n.to, by: Y.active };
+    let before = { active: Y.active, round: Y.round, ev: Y.event?.id, royal: n.type === "reserve" && !!Y.orders.find((o) => o.id === n.id)?.royal };
+    (Re("radial")?.remove(), Re("choice")?.remove());
     let ok = Us0(n, t);
-    return (ok && !t && celebrate(n), ok);
+    return (ok && (t || celebrate(n), afterAct(n, t, before)), ok);
   }
   function Us0(n, t = !1) {
     let e = vi(Y, n);
@@ -12384,16 +12925,23 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
     );
   }
   function nv() {
-    if (gn() && !on.open) {
+    if (gn() && !on.open && !OFFER && !LOBBY) {
       if (!ce.speed || !ce.motion) {
         Yd();
         return;
       }
-      Us(eo(Y), !0);
+      if (maybeOffer()) return;
+      let a = eo(Y);
+      if (a.type === "roll" && moving()) {
+        let v = predictDie(),
+          turn = Y.turn;
+        return throwDice(v, Gt().slot, !0, () => Y.turn === turn && Y.phase === "roll" && gn() && Us(a, !0));
+      }
+      Us(a, !0);
     }
   }
   function Yd() {
-    ((LAST = null), clearTimeout(pi));
+    ((LAST = null), clearTimeout(pi), (OFFER = null), Re("offer")?.remove(), Re("radial")?.remove());
     let n = Y.round,
       t = 0;
     for (; gn() && t++ < 150;) {
@@ -12409,7 +12957,12 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
   }
   function iv() {
     if (Y.phase !== "roll" || gn() || Fs) return;
-    (Vn(), Os("roll"), (Fs = !0));
+    if ((Vn(), Re("radial")?.remove(), moving())) {
+      Fs = !0;
+      let v = predictDie();
+      return throwDice(v, null, !1, () => ((Fs = !1), Us({ type: "roll" })));
+    }
+    (Os("roll"), (Fs = !0));
     let n = Re("rollanim"),
       t = 0,
       e = setInterval(() => (n.innerHTML = Ps(1 + (++t % 6))), 65);
@@ -12443,6 +12996,8 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
   function Oa(n) {
     let [t, e, i, s] = n.split(":");
     if (t === "lobby") return lobbyCmd(e, i, s);
+    if ((Re("radial")?.remove(), t === "offer")) return offerAnswer(e === "yes");
+    if (t === "choice") return e === "open" ? openChoice() : e === "close" ? Re("choice")?.remove() : choicePick(+e);
     if (!(Fs || (Wn && t !== "ready"))) {
       if (jt)
         switch (t) {
@@ -12661,6 +13216,7 @@ ${s ? '<i class="bc-stamp">已落成</i>' : ii(i, n === "land" ? "扩建" : "打
   document.addEventListener("visibilitychange", () => lo());
   (loadLocal(), applyCos(), uh());
   location.hash === "#watch" && !Wn ? Xd() : (Hn(), showLobby());
+  /#dev/.test(location.hash) && (window.__TI = { radial, openChoice, showOffer, maybeOffer, throwDice, banner, revealEvent, speak, Us, get Y() { return Y; }, pn: () => pn });
   cloudInit();
   (rn.status || rn.notice) && mn(rn.status || rn.notice, 8e3);
 })();

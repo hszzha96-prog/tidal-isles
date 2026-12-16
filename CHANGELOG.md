@@ -4,13 +4,23 @@
 
 原仓库从 1.6 开始记录。2026 年 12 月 16 日按保存的源码包补录 1.0 至 1.4，每版均保留原始文件和测试。Git 提交时间表示补录时间。1.5 的说明来自 1.6 中保留的版本注释。
 
+<a id="v17"></a>
+
+## 1.7 · 活潮
+
+新航季默认开启随机事件，每轮翻开一张事件卡。抉择事件在自己回合二选一，不占行动。电脑对手有三种性格，会在岛上说话，偶尔主动提出交易。掷骰改为立体骰子，点自己的岛可打开行动转盘。岛上有居民走动，交货和交易时有货船驶过。新增点按墨晕、卡牌倾斜高光、画面震动和四种音效。
+
+旧存档不含事件设置，仍按原规则逐步重放。150 局三人模拟中，开启事件后平均 6.32 轮结束，关闭时为 6.60 轮，三个座位的胜场为 47、53、50。
+
+[网页版](https://hszzha96-prog.github.io/tidal-isles/)
+
 <a id="v16"></a>
 
 ## 1.6 · 港务大厅
 
 港务大厅提供继续航季、30 级成长航线和船坞商会。航海档案记录近期对局、胜率和整局回放。网页版支持导出账号备份，并提供离线缓存。
 
-[2026-12-14 原始提交](https://github.com/hszzha96-prog/tidal-isles/commit/043e93b7761e0ba5ff27907f816b0b89632251df) · [港务大厅实现](https://github.com/hszzha96-prog/tidal-isles/blob/043e93b7761e0ba5ff27907f816b0b89632251df/index.html#L11167) · [网页版](https://hszzha96-prog.github.io/tidal-isles/)
+[2026-12-14 原始提交](https://github.com/hszzha96-prog/tidal-isles/commit/043e93b7761e0ba5ff27907f816b0b89632251df) · [港务大厅实现](https://github.com/hszzha96-prog/tidal-isles/blob/043e93b7761e0ba5ff27907f816b0b89632251df/index.html#L11167) · [下载 HTML](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.6/TidalIsles-1.6.html)
 
 <a id="v15"></a>
 

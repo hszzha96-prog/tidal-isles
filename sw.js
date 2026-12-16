@@ -1,5 +1,5 @@
 // 潮汐群岛 · 离线缓存：先用缓存秒开，再在后台更新到最新版
-const CACHE = "tidal-isles-v1.6";
+const CACHE = "tidal-isles-v1.7";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "thumb.jpg"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) =>
