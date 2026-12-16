@@ -1,0 +1,60 @@
+name: 发布潮汐群岛 1.x 历史版本
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tidal-history.yml']
+permissions:
+  contents: write
+concurrency: tidal-history-1x
+jobs:
+  publish:
+    if: github.repository == 'hszzha96-prog/tidal-isles'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: 校验原始文件并按顺序建立缺少的版本
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: hszzha96-prog/tidal-isles
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > SHA256SUMS <<'SUMS'
+          550d7d2709db9d38557bea74e1ab3ae275c3f12db2eab1dd183b1ccef1aad4b1  1.0/TidalIsles-1.0.html
+          3a0859988a2783ad2f95a653bb78f38d50dc5ebb24a606d9c5703d3d82908c7b  1.0/TidalIsles-Source-1.0.zip
+          3801c526d3aace1a8608e388dbb84a96095438ce9fbed69453bcb28f0924f457  1.1/TidalIsles-1.1.html
+          ed59a2f416f0b8b8d12c3c048b32df4df36d00572285a3a77efc8a83b71f2076  1.1/TidalIsles-Source-1.1.zip
+          3c1b366337191f8847b007bd73224234eb5d23fef17d6efc77b38b5a1ef160ce  1.2/TidalIsles-1.2.html
+          bc20fdf7b75f49f22a3fef26443bb0177ae590e49755a2e6d45b4e8b4ca18500  1.2/TidalIsles-Source-1.2.zip
+          d297b76cf42d4c4527bde02794cd3f04a4dad11fd17056b2c7c0353b526e8870  1.3/TidalIsles-1.3.html
+          6d153c5f740b247d412f4328d23d1a57028a91a3b955c75bf08558d73765f67d  1.3/TidalIsles-Source-1.3.zip
+          3a299aca41828ccef6ecfbe7d6cae694b2833bedcdbcd75e45cc1963afdbfe0f  1.4/TidalIsles-1.4.html
+          0c832dd4234a3c80e55806a81162b9b508a69e854e119bd3b7868877d8a9f6c9  1.4/TidalIsles-Source-1.4.zip
+          SUMS
+          while read -r hash path; do
+            mkdir -p "$(dirname "$path")"
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/versions/$path?ref=$GITHUB_SHA" > "$path"
+          done < SHA256SUMS
+          sha256sum -c SHA256SUMS
+          publish() {
+            local version="$1" rev="$2" title="$3" notes="$4" latest=false
+            local -a assets=()
+            if gh release view "v$version" >/dev/null 2>&1; then return 0; fi
+            if gh api "repos/$GH_REPO/git/ref/tags/v$version" >/dev/null 2>&1; then
+              echo "Tag v$version already exists. Skipping."
+              return 0
+            fi
+            if [[ "$version" == "1.6" ]]; then
+              latest=true
+            else
+              assets=("$version/TidalIsles-$version.html" "$version/TidalIsles-Source-$version.zip")
+            fi
+            printf '%b\n' "$notes" > notes.md
+            gh release create "v$version" --target "$rev" --title "潮汐群岛 v$version · $title" --notes-file notes.md --latest="$latest" "${assets[@]}"
+          }
+          publish 1.0 4db809a0414160278689099bf76d53c2c1327473 '海岛经营初版' '掷骰收集物资，退潮修桥、涨潮开航，向灯塔城交货。\n\n历史版本补录。下载 HTML 后在本地打开。试玩前请先导出当前存档。源码压缩包包含原始文件、测试和校验清单。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v10)'
+          publish 1.1 cca87accb17461fc6c344a78888ed5846a947b3b '电脑终局策略' '电脑会为下一步留材料，订单板标出最后交货机会。\n\n历史版本补录。下载 HTML 后在本地打开。试玩前请先导出当前存档。源码压缩包包含原始文件、测试和校验清单。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v11)'
+          publish 1.2 9204724770b7087171ca8133bcd1598b5cad6be6 '沙盘导航' '围绕目标岛屿缩放，旋转地图时岛名避让面板。\n\n历史版本补录。下载 HTML 后在本地打开。试玩前请先导出当前存档。源码压缩包包含原始文件、测试和校验清单。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v12)'
+          publish 1.3 2ca8f8ffa5c71ad6709b4939331eb5650f528fe8 '手机横屏与首航' '增加掷骰、修桥、交单三步引导，改善横屏操作。\n\n历史版本补录。下载 HTML 后在本地打开。试玩前请先导出当前存档。源码压缩包包含原始文件、测试和校验清单。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v13)'
+          publish 1.4 161e1bff2498b3c0e47169eb40bc71bacff1c0e1 '存档保护与观战' '新增上一次进度备份，降低多窗口覆盖存档的风险。\n\n历史版本补录。下载 HTML 后在本地打开。试玩前请先导出当前存档。源码压缩包包含原始文件、测试和校验清单。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v14)'
+          publish 1.6 043e93b7761e0ba5ff27907f816b0b89632251df '港务大厅' '加入港主等级、钻石、成长航线、船坞商会和对局回放。\n\n[进入游戏](https://hszzha96-prog.github.io/tidal-isles/) · 下载 Source code (zip) 获取完整网页和离线缓存文件。包含 1.5 的手绘界面和手牌交互。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v16)'
