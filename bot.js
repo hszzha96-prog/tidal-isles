@@ -88,8 +88,7 @@ function evaluate(ctx, s) {
   // All seats finish the round. Even the player triggering the finale can
   // keep scoring; neither reaching 20 nor hitting the target ends the search.
   if (s.final) {
-    const due = p.orders.filter(o => o.due <= s.round).length;
-    const gold = p.gold - 2*due + (due && p.shield ? 4 : 0);
+    const {gold} = finishValue(s);
     return p.points + 8 + s.ap*.54 + p.delivered*.13 + Math.min(28,Math.max(0,gold))*.004;
   }
   let base = p.points + s.ap*.375;
@@ -143,6 +142,69 @@ function tactical(ctx, s, a) {
   return 0;
 }
 
+// Final-turn plans are compared in official tie-break order. Any prefix
+// can stop now: apply expiry and insurance, without simulating another seat.
+function finishValue(s) {
+  const p = s.players[s.active];
+  let gold = p.gold, insured = p.shield;
+  for (const o of p.orders) if (o.due <= s.round) {
+    gold = insured ? gold + 2 : Math.max(0,gold - 2);
+    insured = false;
+  }
+  return {points:p.points, delivered:p.delivered, gold};
+}
+const compare = (a,b) => a.points-b.points || a.delivered-b.delivered ||
+  a.gold-b.gold || a.bonus-b.bonus || b.steps-a.steps;
+
+function finishTurn(s,ctx) {
+  // Cover all visible two-move combinations (including expansion/build and
+  // reservation/delivery). Deeper layers retain a bounded set of alternatives.
+  const depth = ctx.easy ? 2 : ctx.hard ? 6 : 4;
+  const width = ctx.hard ? 32 : 10;
+  let best = {...finishValue(s), first:{type:'end'}, steps:0, bonus:0};
+  let beam = [{...best,state:s,first:null,path:[]}];
+  for (let i=1; i<=depth && beam.length; i++) {
+    const layer = new Map();
+    for (const node of beam) {
+      const x = node.state, p = x.players[ctx.me];
+      const canAct = x.ap || (!x.flags.card && p.cards.includes('lucky'));
+      const sent = new Set();
+      for (const a of legal(x)) {
+        if (a.type === 'end' || a.type === 'draw') continue;
+        if (!canAct && ['buy','reserve'].includes(a.type)) continue;
+        if (a.type === 'reserve') {
+          const o = x.orders.find(o=>o.id===a.id);
+          if (o.tide!=='any' && (o.tide==='high')!==x.high) continue;
+        }
+        // shipping() lists the cheapest first, public transport wins equal fees.
+        if (a.type === 'deliver') {
+          if (sent.has(a.id)) continue;
+          sent.add(a.id);
+        }
+        if (a.type==='card' && a.id==='close' && a.to<ctx.me) continue;
+        const y = fork(x,a);
+        if (!play(y,a,true)) continue;
+        const bonus = node.bonus + tactical(ctx,x,a);
+        const candidate = {...finishValue(y),first:node.first||a,steps:i,bonus};
+        if (compare(candidate,best)>0) best=candidate;
+        if (i===depth) continue;
+        const path=[...node.path,a.type+(a.id??'')+':'+(a.to??'')].sort();
+        const key=path.join('/');
+        const prev=layer.get(key);
+        if (!prev || compare(candidate,prev)>0) {
+          const q=y.players[ctx.me];
+          const priority=candidate.points+1.45*y.ap+.2*q.delivered+
+            .025*Math.min(10,candidate.gold)+.25*inventory(q)+.2*q.orders.length;
+          layer.set(key,{...candidate,state:y,path,priority});
+        }
+      }
+    }
+    beam=[...layer.values()];
+    if (i>=2) beam.sort((a,b)=>b.priority-a.priority).splice(width);
+  }
+  return best;
+}
+
 // A bounded beam considers setup moves (e.g. buying ore, then opening a
 // route, then delivering). Keep the best ordering of each set of actions.
 // Drawing is valued by expectation and never executed during search.
@@ -150,6 +212,12 @@ export function decide(s) {
   if (s.phase === 'over') return null;
   if (s.phase === 'roll') return {type:'roll'};
   const ctx = context(s);
+  // Ports acting before the first trigger also get a chance to plan
+  // a winning turn. Keep the ordinary strategy if the plan falls short.
+  if (s.final || (s.target-s.players[s.active].points <= 7 && (s.ap || !s.flags.card && s.players[s.active].cards.includes('lucky')))) {
+    const plan = finishTurn(s,ctx);
+    if (s.final || plan.points >= s.target) return plan.first;
+  }
   const initial = evaluate(ctx, s);
   let best = null, bestScore = -Infinity;
   let beam = [{state:s, first:null, path:[], bonus:0, value:initial}];

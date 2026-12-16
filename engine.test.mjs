@@ -378,3 +378,39 @@ test('Ebb shoal bonus rotates, stacks with rain and disappears at high tide',asy
  for(let i=0;i<2;i++){apply(s,'end');apply(s,'roll')}
  assert.notEqual(shoal(s),k)
 })
+
+test('1.0 saved history replays exactly, including log, orders and RNG',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {save,state}=JSON.parse(readFileSync(new URL('./legacy-v1.json',import.meta.url)))
+  assert.equal(save.v,1)
+  assert.deepEqual(replay(save.cfg,save.history),state)
+})
+
+test('Final turn can expand then build the landmark before a gold sale',()=>{
+  for(const level of ['easy','normal','hard']){
+    const s=start({level}),p=here(s)
+    Object.assign(p,{buildings:['fish','ore','market'],land:3,gold:11,goods:2,wood:3,ore:2,fish:0,points:4,cards:[],orders:[]})
+    s.final=true
+    for(let n=0;n<8&&s.active===0;n++)apply(s,decide(s))
+    assert.ok(p.buildings.includes('world'))
+    assert.equal(p.points,9)
+  }
+})
+
+test('Final delivery breaks a score tie before gold, even with over 28 coins',()=>{
+  const s=start(),p=here(s)
+  Object.assign(p,{gold:50,cards:[],wood:1,fish:1,ore:0,goods:0,land:1,buildings:['ore']})
+  s.final=true;s.ap=1;s.flags.reserve=true
+  while(!s.active)apply(s,decide(s))
+  assert.equal(p.delivered,1)
+  assert.equal(p.gold,50)
+})
+
+test('Final turn uses insurance for an expiring order and sells surplus goods',()=>{
+  const s=start(),p=here(s)
+  Object.assign(p,{gold:45,cards:['insurance'],goods:1})
+  s.ap=0;s.final=true;p.orders[0].due=s.round
+  while(!s.active)apply(s,decide(s))
+  assert.equal(p.gold,50)
+  assert.equal(p.missed,1)
+})

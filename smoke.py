@@ -38,6 +38,7 @@ with sync_playwright() as z:
  snap('high')
  state=ev('test.s')
  a.reload()
+ after=ev("test.s");print([(k,state[k],after.get(k)) for k in state if state[k]!=after.get(k)],flush=True)
  assert state==ev('test.s')
  click('open:settings')
  with a.expect_download() as d:click('export')

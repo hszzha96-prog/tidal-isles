@@ -1,0 +1,96 @@
+{
+  "level": "hard",
+  "runsPerCell": 20,
+  "games": 300,
+  "moves": 44894,
+  "maxSteps": 8,
+  "byTarget": {
+    "12": {
+      "games": 100,
+      "meanRounds": 3.42,
+      "ties": 0,
+      "worlds": 0
+    },
+    "20": {
+      "games": 100,
+      "meanRounds": 6.26,
+      "ties": 0,
+      "worlds": 2
+    },
+    "30": {
+      "games": 100,
+      "meanRounds": 9.25,
+      "ties": 0,
+      "worlds": 132
+    }
+  },
+  "finalTurns": 601,
+  "missedTwoStep": 86,
+  "examples": [
+    {
+      "cfg": {
+        "n": 2,
+        "humans": 1,
+        "seed": 2027827176,
+        "target": 12,
+        "level": "hard"
+      },
+      "min": 10,
+      "actual": 8,
+      "seat": 1,
+      "path": [
+        {
+          "type": "sell",
+          "id": "goods"
+        },
+        {
+          "type": "reserve",
+          "id": 1
+        },
+        {
+          "type": "gather",
+          "id": "fish"
+        },
+        {
+          "type": "deliver",
+          "id": 1
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "cfg": {
+        "n": 3,
+        "humans": 1,
+        "seed": 2415112981,
+        "target": 12,
+        "level": "hard"
+      },
+      "min": 9,
+      "actual": 8,
+      "seat": 2,
+      "path": [
+        {
+          "type": "reserve",
+          "id": 1
+        },
+        {
+          "type": "deliver",
+          "id": 1
+        },
+        {
+          "type": "sell",
+          "id": "ore"
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

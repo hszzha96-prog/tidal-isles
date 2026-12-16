@@ -37,7 +37,7 @@ const modeName={easy:'悠闲',normal:'标准',hard:'进阶'}
 const tint=(q)=>`<i class="dot" style="--color:${q.color}"></i>`
 const player=(q)=>tint(q)+q.name
 const orderTide=o=>o.tide==='any'?'全潮':o.tide==='low'?'仅退潮':'仅涨潮'
-const when=o=>o.due<=s.round?'本轮到期':'下轮到期'
+const when=o=>o.due<=s.round?'本轮到期':s.final?'终局免罚':o.tide!=='any'&&matches(s,o)?'仅本轮可交':'下轮到期'
 const over=()=>s.phase==='over'
 const audio=(type='tap')=>{
  if(!pref.sound)return
@@ -98,7 +98,7 @@ function header(){
 function board(){
  let high=s.high
  put('climate',btn('open:tide',`<div class="climtop"><b>${s.final?'终局':'第 '+s.round+' 轮'}</b>${pic(s.weather,22)}${{sun:'晴朗',rain:'阵雨',fog:'海雾'}[s.weather]}</div>
- <div class="climbody"><span>${high?'涨潮':'退潮'}${ic(high?'up':'down',16)}</span>${tidal(high)}</div><div class="nexttide">${high?'航线开放':'陆桥可通'}　·　下轮${high?'退潮':'涨潮'}</div>`,'climate','','查看潮汐与天气'))
+ <div class="climbody"><span>${high?'涨潮':'退潮'}${ic(high?'up':'down',16)}</span>${tidal(high)}</div><div class="nexttide">${high?'航线开放':'陆桥可通'}　·　${s.final?'最后一轮':high?'下轮退潮':'下轮涨潮'}</div>`,'climate','','查看潮汐与天气'))
  let sorted=s.players.slice().sort(rank)
  put('ranks',btn('toggleRank',ic('crown',16)+'<b>繁荣榜</b>'+ic(pref.rank?'up':'down',14),'rhead')+(pref.rank?sorted.map(q=>btn('open:isle:'+q.slot,player(q)+'<strong>'+q.points+'</strong>',q===p()?'rline active':'rline')).join(''):''))
  put('labels',pref.labels?PORTS.map((name,i)=>{
@@ -164,7 +164,7 @@ function structure(k){
 }
 function orders(){
  let q=p()
- return note('每回合可免费接 1 单，最多持有 2 单。截止回合结束仍未交付，每单损失 2 金。下轮'+(s.high?'退潮':'涨潮')+'。')+head('在途订单',q.orders.length+' / 2')+
+ return note(s.final?'最后一轮。只剩本回合可以交货，本轮到期的订单仍会结算罚金。未到期订单不扣金。':'每回合可免费接 1 单，最多持有 2 单。截止回合结束仍未交付，每单损失 2 金。下轮'+(s.high?'退潮':'涨潮')+'。')+head('在途订单',q.orders.length+' / 2')+
  (q.orders.length?q.orders.map(o=>{
  let enough=can(q,o.need),opened=matches(s,o)
  return '<div class="ticket">'+row('order',o.name+' <small class="tag '+(o.due<=s.round?'urgent':'')+'">'+when(o)+'</small>',orderTide(o)+' · 需 '+cost(o.need,q)+'　奖励 '+chip('gold',reward(s,o))+chip('star',o.vp))+
@@ -172,7 +172,7 @@ function orders(){
  shipping(s).map(w=>line(w.name+' · '+w.fee+' 金运费',action({type:'deliver',id:o.id,to:w.to},'交货','1 行动'))).join(''))+'</div>'
  }).join(''):note('货舱空闲，试试从下方接下一笔订单。'))+
  head('公共订单板','基础报酬 · 涨潮另加 1 金')+
- s.orders.map(o=>row('order',o.name+' <small class="tag">'+orderTide(o)+'</small>',cost(o.need,q)+'　'+ic('right',14)+'　'+chip('gold',o.gold)+chip('star',o.vp),action({type:'reserve',id:o.id},'接单','不耗行动'))).join('')
+ s.orders.map(o=>row('order',o.name+' <small class="tag">'+orderTide(o)+(s.final&&!matches(s,o)?' · 已无交货机会':o.tide!=='any'&&matches(s,o)?' · 仅本轮':'')+'</small>',cost(o.need,q)+'　'+ic('right',14)+'　'+chip('gold',o.gold)+chip('star',o.vp),action({type:'reserve',id:o.id},'接单','不耗行动'))).join('')
 }
 function paths(){
  let q=p()
@@ -239,7 +239,7 @@ function scores(end=false){
 }
 function tide(){
  return note('所有港主各行动一次为一轮。奇数轮退潮，偶数轮涨潮。每轮天气重新抽取。')+
- [0,1,2].map(n=>{let h=n%2?!s.high:s.high;return row(h?'route':'bridge','第 '+(s.round+n)+' 轮 · '+(h?'涨潮':'退潮')+(n?'':'　当前'),h?'淹没陆桥，航线开放，海运奖励 +1 金。公共渡船 2 金。':'滩涂可采，陆桥通行，浅水航线停用。外海驳船 3 金。')}).join('')+
+ (s.final?[0]:[0,1,2]).map(n=>{let h=n%2?!s.high:s.high;return row(h?'route':'bridge','第 '+(s.round+n)+' 轮 · '+(h?'涨潮':'退潮')+(n?'':'　当前'),h?'淹没陆桥，航线开放，海运奖励 +1 金。公共渡船 2 金。':'滩涂可采，陆桥通行，浅水航线停用。外海驳船 3 金。')}).join('')+
  head('气象台',night()?'夜间':'日间')+['sun','rain','fog'].map((k,i)=>row(k,['晴朗','阵雨','海雾'][i],['常规产出与价格。','赶海多收 1 份原料，矿石买价上涨 1 金。','涨潮运费额外 +1 金，灯塔免除此项。'][i],s.weather===k?'<small class="tag">当前</small>':'')).join('')+(watch?'':btn('open:paths','查看可用通路','soft wide'))
 }
 function setup(){
@@ -314,7 +314,7 @@ function settings(){
  (watch?note('演示在独立棋盘运行，不影响原来的游戏进度。'):head('本局存档',localOK?'每步自动保存':'无法本地保存，请手动导出')+
  note('自动存档跟随当前浏览器与文件路径。移动或更新游戏前，请先导出进度。')+
  group(btn('export','导出存档','soft')+btn('import','导入存档','soft')))+
- '<p class="center">潮汐群岛 · TIDAL ISLES　1.0　/　离线版</p>'
+ '<p class="center">潮汐群岛 · TIDAL ISLES　1.1　/　离线版</p>'
 }
 function hint(){
  if(over())return scores(true)
@@ -323,8 +323,8 @@ function hint(){
  const k=a.id,o=[...s.orders,...q.orders].find(o=>o.id===k)
  let options={
  roll:['投出本回合的骰子','先领取基础物资，再决定本回合的两次行动。'],
- end:['结束回合','保留手中的资源，为下一轮做准备。'],
- reserve:['接下「'+o?.name+'」','需要 '+fmt(o?.need||{})+'，在下轮结束前交货。'],
+ end:['结束回合',s.final?'本回合结束后不能再行动。同分依次看交付量、金币。':'保留手中的资源，为下一轮做准备。'],
+ reserve:['接下「'+o?.name+'」','需要 '+fmt(o?.need||{})+(s.final||o&&o.tide!=='any'&&matches(s,o)?'，只能在本回合交货。':'，最迟下轮交货。')],
  deliver:['交付「'+o?.name+'」','经'+shipping(s).find(w=>w.to===a.to)?.name+'送货，获得 '+o?.vp+' 点繁荣。'],
  buy:['买入'+NAMES[k],'用 '+price(s,k).buy+' 金币换取 1 份物资。'],
  sell:['卖出'+NAMES[k],'卖出 1 份，回收 '+price(s,k).sell+' 金币。'],

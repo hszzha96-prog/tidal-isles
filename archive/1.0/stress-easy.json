@@ -1,0 +1,94 @@
+{
+  "level": "easy",
+  "runsPerCell": 20,
+  "games": 300,
+  "moves": 50623,
+  "maxSteps": 8,
+  "byTarget": {
+    "12": {
+      "games": 100,
+      "meanRounds": 4.12,
+      "ties": 1,
+      "worlds": 0
+    },
+    "20": {
+      "games": 100,
+      "meanRounds": 7.16,
+      "ties": 1,
+      "worlds": 9
+    },
+    "30": {
+      "games": 100,
+      "meanRounds": 10.22,
+      "ties": 0,
+      "worlds": 123
+    }
+  },
+  "finalTurns": 610,
+  "missedTwoStep": 283,
+  "examples": [
+    {
+      "cfg": {
+        "n": 2,
+        "humans": 1,
+        "seed": 18724,
+        "target": 12,
+        "level": "easy"
+      },
+      "min": 11,
+      "actual": 9,
+      "seat": 1,
+      "path": [
+        {
+          "type": "sell",
+          "id": "ore"
+        },
+        {
+          "type": "reserve",
+          "id": 7
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "cfg": {
+        "n": 2,
+        "humans": 1,
+        "seed": 2654454485,
+        "target": 12,
+        "level": "easy"
+      },
+      "min": 13,
+      "actual": 12,
+      "seat": 1,
+      "path": [
+        {
+          "type": "deliver",
+          "id": 3
+        },
+        {
+          "type": "sell",
+          "id": "wood"
+        },
+        {
+          "type": "reserve",
+          "id": 12
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

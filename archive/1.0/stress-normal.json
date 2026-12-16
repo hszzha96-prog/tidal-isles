@@ -1,0 +1,93 @@
+{
+  "level": "normal",
+  "runsPerCell": 20,
+  "games": 300,
+  "moves": 46713,
+  "maxSteps": 8,
+  "byTarget": {
+    "12": {
+      "games": 100,
+      "meanRounds": 3.75,
+      "ties": 2,
+      "worlds": 0
+    },
+    "20": {
+      "games": 100,
+      "meanRounds": 6.53,
+      "ties": 1,
+      "worlds": 3
+    },
+    "30": {
+      "games": 100,
+      "meanRounds": 9.56,
+      "ties": 0,
+      "worlds": 114
+    }
+  },
+  "finalTurns": 587,
+  "missedTwoStep": 165,
+  "examples": [
+    {
+      "cfg": {
+        "n": 2,
+        "humans": 1,
+        "seed": 3041731402,
+        "target": 12,
+        "level": "normal"
+      },
+      "min": 9,
+      "actual": 8,
+      "seat": 1,
+      "path": [
+        {
+          "type": "sell",
+          "id": "fish"
+        },
+        {
+          "type": "reserve",
+          "id": 8
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "cfg": {
+        "n": 2,
+        "humans": 1,
+        "seed": 1161849475,
+        "target": 12,
+        "level": "normal"
+      },
+      "min": 12,
+      "actual": 10,
+      "seat": 1,
+      "path": [
+        {
+          "type": "sell",
+          "id": "goods"
+        },
+        {
+          "type": "reserve",
+          "id": 8
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "work"
+        },
+        {
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

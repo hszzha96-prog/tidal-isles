@@ -1,0 +1,1 @@
+133.0.6943.0 offline release: imported 1.0 game, reloaded, rolled, persisted, opened orders. No JS errors or HTTP requests.

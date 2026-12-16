@@ -1,0 +1,23 @@
+✔ Opening, phase gates and finite action allowance (14.524608ms)
+✔ Dice pay all matching buildings, active bank and high-tide hotel (1.016282ms)
+✔ Land and sea links are exclusive to the right tide, persistent and score once (1.02809ms)
+✔ Contract requires tide, stock and advance payment. Toll recipient is paid once (2.113166ms)
+✔ Only the port fee reaches a lender under fog. Deep-water port remains usable at either tide (0.453153ms)
+✔ Closure covers exactly the target’s next turn, including round wrap (1.427482ms)
+✔ Free market and bilateral trade have separate turn caps. Trades conserve every good (3.694249ms)
+✔ Computer counteroffer respects outstanding cargo and never spends unavailable stock (0.508567ms)
+✔ Insurance covers a single overdue contract. Uninsured fines cannot make gold negative (0.370548ms)
+✔ Card hand limit, free play, storm release, and rain gathering (0.768659ms)
+✔ Workshops and processing pay exact costs. Buildings require available land (0.805915ms)
+✔ Finale waits for all seats and ranks by score, delivered orders, then gold (1.74438ms)
+✔ Full games, deterministic replay, legal AI, and no changes from looking ahead (613.427694ms)
+✔ Random legal play explores unprofitable branches and round transitions (111.954493ms)
+✔ Ebb shoal bonus rotates, stacks with rain and disappears at high tide (0.887398ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 928.290466

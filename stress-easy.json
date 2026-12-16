@@ -1,0 +1,30 @@
+{
+  "level": "easy",
+  "runsPerCell": 20,
+  "games": 300,
+  "moves": 49228,
+  "maxSteps": 8,
+  "byTarget": {
+    "12": {
+      "games": 100,
+      "meanRounds": 3.99,
+      "ties": 1,
+      "worlds": 0
+    },
+    "20": {
+      "games": 100,
+      "meanRounds": 7.05,
+      "ties": 0,
+      "worlds": 33
+    },
+    "30": {
+      "games": 100,
+      "meanRounds": 10.03,
+      "ties": 0,
+      "worlds": 185
+    }
+  },
+  "finalTurns": 619,
+  "missedTwoStep": 0,
+  "examples": []
+}
