@@ -33,7 +33,7 @@ jobs:
           SUMS
           while read -r hash path; do
             mkdir -p "$(dirname "$path")"
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/versions/$path?ref=$GITHUB_SHA" > "$path"
+            gh api "repos/$GH_REPO/contents/versions/$path?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$path"
           done < SHA256SUMS
           sha256sum -c SHA256SUMS
           publish() {
@@ -58,3 +58,4 @@ jobs:
           publish 1.3 2ca8f8ffa5c71ad6709b4939331eb5650f528fe8 '手机横屏与首航' '增加掷骰、修桥、交单三步引导，改善横屏操作。\n\n历史版本补录。下载 HTML 后在本地打开。试玩前请先导出当前存档。源码压缩包包含原始文件、测试和校验清单。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v13)'
           publish 1.4 161e1bff2498b3c0e47169eb40bc71bacff1c0e1 '存档保护与观战' '新增上一次进度备份，降低多窗口覆盖存档的风险。\n\n历史版本补录。下载 HTML 后在本地打开。试玩前请先导出当前存档。源码压缩包包含原始文件、测试和校验清单。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v14)'
           publish 1.6 043e93b7761e0ba5ff27907f816b0b89632251df '港务大厅' '加入港主等级、钻石、成长航线、船坞商会和对局回放。\n\n[进入游戏](https://hszzha96-prog.github.io/tidal-isles/) · 下载 Source code (zip) 获取完整网页和离线缓存文件。包含 1.5 的手绘界面和手牌交互。\n\n[全部版本与变更记录](https://github.com/hszzha96-prog/tidal-isles/blob/main/CHANGELOG.md#v16)'
+
