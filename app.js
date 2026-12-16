@@ -1,3 +1,4 @@
+import {placeLabels} from './navigation.js'
 import {shoal,harvest,create,here,KEYS,RAW,STOCK,NAMES,PORTS,COLORS,BUILD,ACH,CARDS,SPECIAL,parts,blocked,link,price,shipping,reward,matches,processing,fmt,missing,can,validTrade,tradeGap,reason,play,rank} from './game.js'
 import {createScene} from './scene.js'
 import {createChart} from './fallback.js'
@@ -63,23 +64,7 @@ function makeScene(){
  const fresh=()=>{let c=canvas.cloneNode(false);canvas.replaceWith(c);canvas=c}
  fresh()
  const pick=i=>{if(i<0){selected=-1;sceneUpdate();return}if((watch||!waiting())&&!dlg.open&&!locked)show('isle',String(i))}
- const labels=(pts,bearing=0)=>{
-  let w=el('board').clientWidth,h=el('board').clientHeight
-  pts.forEach(({x,y},i)=>{
-   let item=el('lab'+i)
-   if(!item)return
-   item.style.transform='translate('+Math.round(x)+'px,'+Math.min(h-16,Math.round(y))+ 'px) translate(-50%,-50%)'
-   item.hidden=y<12||y>h+5||x<20||x>w-20
-  })
-  const find=el('find')
-  if(find){
-   let home=pts[p().slot],hub=pts[6],dx=home.x-hub.x,dy=home.y-hub.y
-   let f={x:hub.x+.58*dx-.24*dy,y:hub.y+.58*dy+.16*dx-.33*Math.hypot(pts[3].y-pts[0].y,pts[2].y-pts[5].y)*.5}
-   find.style.transform='translate('+Math.round(f.x)+'px,'+Math.round(f.y)+'px) translate(-50%,-50%)'
-   find.hidden=pts.some(o=>Math.abs(o.x-f.x)<57&&Math.abs(o.y-f.y)<33)
-  }
-  if(el('rose'))el('rose').style.transform='rotate('+bearing+'rad)'
- }
+ const labels=(pts,bearing)=>placeLabels(pts,bearing,p().slot)
  isChart=pref.map
  if(!isChart)try{scene=createScene(canvas,pick,labels)}catch{fresh();isChart=true;toast('当前设备已切换至平面海图')}
  if(isChart)scene=createChart(canvas,pick,labels)
@@ -95,17 +80,32 @@ function header(){
  put('stock',KEYS.map(k=>btn('open:market',pic(k,34)+'<span><small>'+NAMES[k]+'</small><strong>'+p()[k]+'</strong></span>','resource','',NAMES[k]+' '+p()[k]+' · 集市')).join(''))
  put('nav',(watch?iconbtn('exitwatch','close','退出观战'):iconbtn('watch','eye','实时观战'))+iconbtn('open:log','log','航海日志')+iconbtn('sound',pref.sound?'sound':'mute',pref.sound?'关闭音效':'开启音效')+iconbtn('open:help','book','航海手册')+iconbtn('open:settings','gear','对局设置'))
 }
+// Keep wheel gestures continuous when a moving label crosses the pointer.
+el('board').addEventListener('wheel',e=>{
+ if(!e.target.closest('#map,#labels'))return
+ e.preventDefault()
+ const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?el('board').clientHeight:1)
+ const label=e.target.closest('.label')
+ scene.zoom(Math.exp(-Math.min(120,Math.max(-120,dy))*(e.ctrlKey?.011:.00134)),e.clientX,e.clientY,label?Number(label.id.slice(3)):-1)
+},{passive:false})
+const compactBoard=()=>el('board').clientHeight<405||el('board').clientWidth<490
+let compact=compactBoard(),expandRank=false
+new ResizeObserver(()=>{
+ const next=compactBoard()
+ if(next!==compact){compact=next;expandRank=false;board()}
+}).observe(el('board'))
 function board(){
  let high=s.high
  put('climate',btn('open:tide',`<div class="climtop"><b>${s.final?'终局':'第 '+s.round+' 轮'}</b>${pic(s.weather,22)}${{sun:'晴朗',rain:'阵雨',fog:'海雾'}[s.weather]}</div>
  <div class="climbody"><span>${high?'涨潮':'退潮'}${ic(high?'up':'down',16)}</span>${tidal(high)}</div><div class="nexttide">${high?'航线开放':'陆桥可通'}　·　${s.final?'最后一轮':high?'下轮退潮':'下轮涨潮'}</div>`,'climate','','查看潮汐与天气'))
+ const rankOpen=compact?expandRank:pref.rank
  let sorted=s.players.slice().sort(rank)
- put('ranks',btn('toggleRank',ic('crown',16)+'<b>繁荣榜</b>'+ic(pref.rank?'up':'down',14),'rhead')+(pref.rank?sorted.map(q=>btn('open:isle:'+q.slot,player(q)+'<strong>'+q.points+'</strong>',q===p()?'rline active':'rline')).join(''):''))
+ put('ranks',btn('toggleRank',ic('crown',16)+'<b>繁荣榜</b>'+ic(rankOpen?'up':'down',14),'rhead')+(rankOpen?sorted.map(q=>btn('open:isle:'+q.slot,tint(q)+'<span>'+q.name+'</span><strong>'+q.points+'</strong>',q===p()?'rline active':'rline')).join(''):''))
  put('labels',pref.labels?PORTS.map((name,i)=>{
   let q=s.players.find(x=>x.slot===i)
-  return `<button id="lab${i}" class="label ${q?'portlabel':''} ${q===p()?'current':''} ${i===6?'capital':''}" data-cmd="open:isle:${i}">${q?tint(q):i===6?ic('anchor',15):''}${q?q.name:name}${q&&blocked(s,q)?' · 封':''}</button>`
+  return `<button id="lab${i}" class="label ${q?'portlabel':''} ${q===p()?'current':''} ${i===6?'capital':''}" data-cmd="open:isle:${i}">${q?tint(q):i===6?ic('anchor',15):''}<span>${q?q.name:name}</span>${q&&blocked(s,q)?' · 封':''}</button>`
  }).join(''):'')
- if(pref.labels&&shoal(s)&&!s.flags.gather&&(!waiting()||watch)&&!over()){
+ if(pref.labels&&shoal(s)&&!s.flags.gather&&!waiting()&&!watch&&!over()){
   let k=shoal(s)
   el('labels').insertAdjacentHTML('beforeend','<button id="find" class="find" data-cmd="open:produce" title="退潮宝藏 · '+NAMES[k]+'额外 +1" aria-label="赶海采集'+NAMES[k]+'">'+pic(k,22)+'<b>+1</b></button>')
  }
@@ -314,7 +314,7 @@ function settings(){
  (watch?note('演示在独立棋盘运行，不影响原来的游戏进度。'):head('本局存档',localOK?'每步自动保存':'无法本地保存，请手动导出')+
  note('自动存档跟随当前浏览器与文件路径。移动或更新游戏前，请先导出进度。')+
  group(btn('export','导出存档','soft')+btn('import','导入存档','soft')))+
- '<p class="center">潮汐群岛 · TIDAL ISLES　1.1　/　离线版</p>'
+ '<p class="center">潮汐群岛 · TIDAL ISLES　1.2　/　离线版</p>'
 }
 function hint(){
  if(over())return scores(true)
@@ -463,6 +463,7 @@ function cmd(str){
  case 'zoom':scene.zoom(+x);break
  case 'reset':scene.reset();break
  case 'toggleRank':case 'sound':case 'labels':{
+  if(op==='toggleRank'&&compact){expandRank=!expandRank;board();break}
   let k=op==='toggleRank'?'rank':op
   pref[k]=!pref[k];write(prefKey,pref);render();if(k==='sound')audio('ok')
   break}
@@ -504,10 +505,13 @@ el('file').addEventListener('change',async e=>{
 })
 document.addEventListener('keydown',e=>{
  if(dlg.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||locked)return
- let c={r:'roll','+':'zoom:1.22','-':'zoom:0.82','0':'reset',h:'open:help',l:'open:log',Escape:'reset'}[e.key]
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();scene.rotate(e.key==='ArrowRight'?Math.PI/3:-Math.PI/3);return
+ }
+ let c={r:'roll','+':'zoom:1.22','-':'zoom:0.82','0':'reset','=':'zoom:1.22',h:'open:help',l:'open:log',Escape:'reset'}[e.key]
  if(c){e.preventDefault();cmd(c)}
 })
 document.addEventListener('visibilitychange',()=>sceneUpdate())
 makeScene();if(location.hash==='#watch'&&!pass)startWatch();else{render();next()}
 if(!localOK)toast('请手动导出进度，本机无法自动保存。')
-if(TESTMODE)window.test={get s(){return s},cmd,get history(){return history},decide,restore,progress,scene,resetState,get isChart(){return isChart},get cfg(){return cfg}}
+if(TESTMODE)window.test={get s(){return s},cmd,get history(){return history},decide,restore,progress,get scene(){return scene},resetState,get isChart(){return isChart},get cfg(){return cfg}}

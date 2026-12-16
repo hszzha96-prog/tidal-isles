@@ -1,3 +1,4 @@
+import {framing,nearestPort} from './navigation.js'
 // An independent, illustrated chart that can render a full match on a 2D-only canvas.
 const tau = Math.PI * 2;
 function sequence(seed) {
@@ -11,7 +12,7 @@ export function createChart(canvas,onPick,onLabels) {
   const stamps=[];
   const back = document.createElement('canvas');
   let c = back.getContext('2d',{alpha:false});
-  let w=0,h=0,dpr=1,scale=1,stretch=0.72,tilt=0,angle=-.212,mag=1,target=-1,game=null;
+  let w=0,h=0,dpr=1,scale=1,stretch=0.72,tilt=0,angle=-.212,mag=1,target=-1,explicit=false,game=null;
   let layout=[],frame,previous=0,tick=0,dead=false;
   const ink='#284c54',foam='#eef9e8',ivory='#fff2cd',timber='#945c3e',gold='#ffda86';
   const poly = (pts,paint,line,width=1) => {
@@ -259,6 +260,7 @@ export function createChart(canvas,onPick,onLabels) {
     const pos=game.ports.slice(0,6).map((p,i)=>[Math.sin(i*tau/6+angle)*310,Math.cos(i*tau/6+angle)*310*stretch]);
     pos.push([0,0]);
     let [a,b]=pos[target]||[0,0];
+    const amount=framing(mag,explicit);a*=amount;b*=amount;
     return pos.map(([x,y],i)=>({
       x:w/2+(x-a)*scale, y:h/2+(y-b+12)*scale, k:i===6?1.21:1,i
     }))
@@ -371,7 +373,7 @@ export function createChart(canvas,onPick,onLabels) {
         }
       })
     }
-    onLabels?.(layout.map(({x,y,k})=>({x,y:y+62*k*scale})));
+    onLabels?.(layout.map(({x,y,k})=>({x,y:y+62*k*scale})),Math.atan2(-Math.sin(angle),Math.cos(angle)*stretch));
     live();
   }
   function live(){
@@ -463,9 +465,9 @@ export function createChart(canvas,onPick,onLabels) {
     if(!pointers.has(e.pointerId))return;
     pointers.set(e.pointerId,[e.clientX,e.clientY]);
     if(pointers.size>=2){
-      mag=clamp(origin.mag*anchor().dist/origin.dist,.63,3.7);
-      if(mag<=1.18)target=-1;
-      drag=true;
+      const [[x,y],[u,v]]=pointers.values();
+      zoom(origin.mag*anchor().dist/origin.dist/mag,(x+u)/2,(y+v)/2);
+      drag=true;return;
     }else{
       let delta=e.clientX-origin.x;
       drag=drag||Math.hypot(delta,e.clientY-origin.y)>4;
@@ -484,13 +486,21 @@ export function createChart(canvas,onPick,onLabels) {
         ((e.clientX-rect.left-x)/108)**2+((e.clientY-rect.top-y+k*scale*14)/84)**2<=(k*scale)**2
       );
       if(found)onPick?.(found.i);
-      else if(target>=0)reset();else onPick?.(-1)
+      else if(target>=0||mag>1.01)reset();else onPick?.(-1)
     }
   }
   for(let event of ['pointerup','pointercancel','lostpointercapture'])listen(event,finish);
-  function zoom(factor){mag=clamp(mag*factor,.63,3.7);if(mag<=1.18)target=-1;still()}
-  function reset(){mag=1;target=-1;angle=-.212;tilt=0;still()}
-  listen('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*.0015,-.25,.25)))});
+  function zoom(factor,x,y,aim=-1){
+    const next=clamp(mag*factor,.63,3.7);
+    if(next<=1){target=-1;explicit=false}
+    else if(target<0&&next>mag&&Number.isFinite(x)){
+      const rect=canvas.getBoundingClientRect();
+      target=aim>=0?aim:nearestPort(layout,x-rect.left,y-rect.top+14*scale,125*scale,97*scale);
+      explicit=false;
+    }
+    mag=next;still()
+  }
+  function reset(){mag=1;target=-1;explicit=false;angle=-.212;tilt=0;still()}
   measure();
   return {
     update(data){
@@ -500,7 +510,7 @@ export function createChart(canvas,onPick,onLabels) {
     },
     zoom,
     rotate(radians){angle-=radians;still()},
-    focus(index){if(!Number.isInteger(index)||index<0||index>6)return reset();target=index;mag=clamp(2.18*h/w,1.95,3.25);still()},
+    focus(index){if(!Number.isInteger(index)||index<0||index>6)return reset();target=index;explicit=true;mag=clamp(2.18*h/w,1.95,3.25);still()},
     reset,
     dispose(){
       dead=true;cancelAnimationFrame(frame);observer.disconnect();

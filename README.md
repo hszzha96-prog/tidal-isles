@@ -1,9 +1,9 @@
-# 潮汐群岛 · Tidal Isles 1.1
+# 潮汐群岛 · Tidal Isles 1.2
 2026-12-14 · 新加坡 · 游戏设计 / A
 
 ### 直接试玩
 
-在桌面浏览器中打开 TidalIsles-1.1.html 即可离线游玩，无须安装。推荐启用 WebGL 2 的现代浏览器。图形能力不足会自动使用平面海图。可在设置切换两种模式。点击右上方眼睛启动「实时观战」，或在游戏地址末尾加上 #watch。观战时三位电脑港主按正常规则行动，支持暂停、单步和 1/2/4 倍速度，结算后自动开始下一局。关闭演示会恢复原始对局，演示不写进游戏存档。
+在桌面浏览器中打开 TidalIsles-1.2.html 即可离线游玩，无须安装。推荐启用 WebGL 2 的现代浏览器。图形能力不足会自动使用平面海图。可在设置切换两种模式。点击右上方眼睛启动「实时观战」，或在游戏地址末尾加上 #watch。观战时三位电脑港主按正常规则行动，支持暂停、单步和 1/2/4 倍速度，结算后自动开始下一局。关闭演示会恢复原始对局，演示不写进游戏存档。
 
 默认 1 人对 2 位标准电脑，目标 20 点。新对局可选 2–6 个席位、1–6 位同屏玩家、三档电脑、12/20/30 分。真人同屏轮流操作，未提供远程联网。港口间可以谈判，对方是电脑时会考虑订单所需物资并还价。电脑不会主动发起换货。
 
@@ -15,13 +15,21 @@
 
 - game.js 包含规则、随机数与状态变化。bot.js 使用同一合法行动与结算逻辑作有限深度搜索。
 - scene.js、islands.js 负责三维场景与建筑，fallback.js 是轻量海图。icons.js、ui.js、app.js、style.css、guide.js 和 index.html 组成交互层。
-- 安装 Node.js 22 或以上版本，在本目录依次运行 npm ci 和 node build.mjs，生成独立的 TidalIsles-1.1.html。构建阶段使用 esbuild 与 Three.js，运行阶段无需网络。许可已嵌入单文件。
+- 安装 Node.js 22 或以上版本，在本目录依次运行 npm ci 和 node build.mjs，生成独立的 TidalIsles-1.2.html。构建阶段使用 esbuild 与 Three.js，运行阶段无需网络。许可已嵌入单文件。
 - 规则测试命令为 node --test engine.test.mjs。运行 node balance.mjs 200 可按每种人数各 200 局重测总计 1,000 局。tests.txt 与 balance.json 是本版实测结果。
 - 界面测试先运行 node build.mjs --test，然后使用配置了 Playwright 和 Chromium 的 Python 执行 python smoke.py。可设置 CHROME_PATH 指向浏览器可执行文件。debug.html 仅作本地验证，正式构建不含调试入口。
 - 测试用例含资源结算、潮间带奖励、临时封港、公共运输、过路费、雾天、订单失效、保险、成就、终局、随机合法行动与存档重放。实际真人时间、不同平台性能和真人策略仍待验证。
 
 ### 1.1 新增验收
 
-- 运行 `node stress.mjs normal 20`，将 normal 换为 easy、hard 可比较三档。每档覆盖 5 种人数 × 3 种目标 × 20 个固定种子。为便于重放存档，第一席配置为真人，测试程序代其调用同一电脑策略。详见 stress-*.json。旧版对照在 archive/1.0 中。
-- legacy-v1.json 保存由 1.0 生成的四席第 3 轮存档及预期状态。运行 `python release.py TidalIsles-1.1.html` 在断网浏览器中测试正式文件，不需要生成调试版。smoke.py 仍需调试版。
+- 运行 `node stress.mjs normal 20`，将 normal 换为 easy、hard 可比较三档。每档覆盖 5 种人数 × 3 种目标 × 20 个固定种子。为便于重放存档，第一席配置为真人，测试程序代其调用同一电脑策略。详见 archive/1.1/stress-*.json。旧版对照在 archive/1.0 中。
+- legacy-v1.json 保存由 1.0 生成的四席第 3 轮存档及预期状态。运行 `python release.py TidalIsles-1.2.html` 在断网浏览器中测试正式文件，不需要生成调试版。smoke.py 仍需调试版。
 - 在解压后的项目目录运行 `sha256sum -c SHA256SUMS` 可检查文件完整性。导入旧存档后，既往记录保持一致，电脑后续行动采用更新后的策略。
+
+### 1.2 沙盘操作与验收
+
+横拖旋转、纵拖调俯视角。滚轮可对准岛屿放大，在触摸屏上把两指放在岛屿两侧向外分开。也可以点岛名后选「拉近查看」。点击空白海面退出近景。左右方向键旋转，0 复位。小窗口中点「繁荣榜」可以展开或收起。对局操作、撤回和结算规则没有改变。
+
+- navigation.js 负责岛屿定位和界面标签避让。运行 `node --test engine.test.mjs navigation.test.mjs` 检查规则和布局。
+- 在 `node build.mjs --test` 后依次运行 `python camera.py`、`python reload.py`、`python smoke.py`。镜头验收使用 Playwright Chromium 和模拟触控。运行 `node build.mjs` 后用 `python release.py` 验证离线正式版。
+- 本版测试见 tests.txt、camera.txt、reload.txt、smoke.txt、release.txt、balance.json。历史记录在 archive 下按版本保留。测试不要求联网，构建前需备好依赖和 Chromium。

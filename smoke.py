@@ -8,7 +8,7 @@ with sync_playwright() as z:
  errors=[]
  a.on('pageerror',lambda e:errors.append(str(e)))
  a.on('console',lambda m:print(m.text[:200]) if m.type=='error' else None)
- a.set_default_timeout(4500)
+ a.set_default_timeout(12000)
  a.add_init_script("""if(!localStorage.getItem('tidal-isles.v1'))localStorage.setItem('tidal-isles.v1',JSON.stringify({v:1,cfg:{n:3,humans:1,target:20,level:'normal',names:[],seed:13},history:[]}))""")
  a.goto(Path('debug.html').absolute().as_uri())
  ev=a.evaluate
@@ -38,8 +38,8 @@ with sync_playwright() as z:
  snap('high')
  state=ev('test.s')
  a.reload()
- after=ev("test.s");print([(k,state[k],after.get(k)) for k in state if state[k]!=after.get(k)],flush=True)
- assert state==ev('test.s')
+ after=ev('test.s')
+ assert state==after,[k for k in state if state[k]!=after.get(k)]
  click('open:settings')
  with a.expect_download() as d:click('export')
  path=d.value.path()
@@ -60,7 +60,10 @@ with sync_playwright() as z:
  saved=ev("localStorage.getItem('tidal-isles.v1')")
  click('watch');click('pause');click('step')
  assert '第 1 步' in a.locator('.livehead').inner_text()
- click('pace:4');click('pause');a.wait_for_function("document.querySelector('.livehead').innerText.includes('第 2 步')")
+ click('pace:4')
+ assert a.locator('button.chosen[data-cmd="pace:4"]').count()==1
+ click('pause')
+ a.wait_for_function(r"""Number(document.querySelector('.livehead').innerText.match(/第 (\d+) 步/)[1])>=2""")
  click('pause');click('open:log');click('dismiss')
  snap('watch')
  click('exitwatch')

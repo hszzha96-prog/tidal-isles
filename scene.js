@@ -1,3 +1,4 @@
+import {framing,nearestPort} from './navigation.js'
 // Tidal Isles · procedural harbour, navigation and weather
 import * as T from 'three';
 import {island} from './islands.js';
@@ -347,7 +348,7 @@ export function createScene(canvas,onPick=()=>{},onLabels=()=>{}){
   const land=[],links=[],routes=[],marks=[],landKeys=[],keys=[],closed=[];
   const base=.212,camY=.53;
   let curr=null,w=0,h=0,scale=1,angle=base,tilt=.724,center=new V(0,camY,0);
-  let goalAngle=base,goalScale=1,goalTilt=tilt,goalCenter=center.clone(),focusId=-1;
+  let goalAngle=base,goalScale=1,goalTilt=tilt,goalCenter=center.clone(),focusId=-1,explicit=false,centres=[],pixelUnit=1;
   let tide=0,night=0,haze=0,time=0,changed=true,dead=false,frame=0,last=0,pendingLabels=true;
   let oldCam=null,interactions=new Map();
   function update(data){
@@ -419,6 +420,11 @@ export function createScene(canvas,onPick=()=>{},onLabels=()=>{}){
         camera.updateProjectionMatrix();
         camera.position.set(sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)).multiplyScalar(44).add(center);
         camera.lookAt(center);camera.updateMatrixWorld();
+        pixelUnit=h/(2*half);
+        centres=land.map((_,i)=>{
+          const pt=origin(i);pt.y=.65;pt.project(camera);
+          return {x:(pt.x+1)*.5*w,y:(1-pt.y)*.5*h};
+        });
         onLabels(land.map((_,i)=>{
           const pt=origin(i);
           pt.y=tide*.29;
@@ -494,20 +500,29 @@ export function createScene(canvas,onPick=()=>{},onLabels=()=>{}){
   }
   const watcher=new ResizeObserver(resize);watcher.observe(canvas);resize();
   function dirty(){changed=true;schedule()}
-  function zoom(factor){
-    goalScale=clamp(goalScale*factor,.76,3.25);
-    if(goalScale<=1.18){goalCenter.set(0,camY,0);focusId=-1}
+  function zoom(factor,x,y,aim=-1){
+    const next=clamp(goalScale*factor,.76,3.25);
+    if(next<=1){focusId=-1;explicit=false}
+    else if(focusId<0&&next>goalScale&&Number.isFinite(x)){
+      const box=canvas.getBoundingClientRect();
+      focusId=aim>=0?aim:nearestPort(centres,x-box.left,y-box.top,3*pixelUnit,2.8*pixelUnit*sin(tilt));
+      explicit=false;
+    }
+    goalScale=next;
+    const amount=framing(goalScale,explicit);
+    goalCenter.copy(focusId<0?new V():origin(focusId)).multiplyScalar(amount);
+    goalCenter.y=camY+(focusId<0?0:.25*amount);
     dirty();
   }
   function rotate(rad){goalAngle+=rad;dirty()}
   function reset(){
     goalAngle+=Math.atan2(sin(base-goalAngle),cos(base-goalAngle));
-    goalScale=1;goalTilt=.724;goalCenter.set(0,camY,0);focusId=-1;dirty();
+    goalScale=1;goalTilt=.724;goalCenter.set(0,camY,0);focusId=-1;explicit=false;dirty();
   }
   function focus(index){
     if(!Number.isInteger(index)||index<0||index>6){reset();return}
     goalCenter.copy(origin(index));goalCenter.y=.78;
-    goalScale=clamp(2.18*Math.max(1,h/w),1.84,3.25);focusId=index;dirty();
+    goalScale=clamp(2.18*Math.max(1,h/w),1.84,3.25);focusId=index;explicit=true;dirty();
   }
   const cast=new T.Raycaster(),ground=new T.Plane(new V(0,1,0),-.53),point=new V();
   function pick(x,y){
@@ -527,15 +542,11 @@ export function createScene(canvas,onPick=()=>{},onLabels=()=>{}){
     }
     cast.ray.intersectPlane(ground,point);point.y=0;
     for(let i=0;i<7;i++)if(origin(i).distanceTo(point)<(i===6?2.97:2.57)){onPick(i);return}
-    if(focusId>=0)reset();else onPick(-1);
+    if(focusId>=0||goalScale>1.01)reset();else onPick(-1);
   }
   const binds=[];
   function bind(name,cb,opts){canvas.addEventListener(name,cb,opts);binds.push(()=>canvas.removeEventListener(name,cb,opts))}
   const oldTouch=canvas.style.touchAction;canvas.style.touchAction='none';
-  bind('wheel',e=>{
-    e.preventDefault();
-    let dy=e.deltaY*(e.deltaMode===1?16:1);zoom(Math.exp(-clamp(dy,-120,120)*(e.ctrlKey?.011:.00134)));
-  },{passive:false});
   bind('pointerdown',e=>{
     if(e.button!==0)return;
     canvas.setPointerCapture(e.pointerId);
@@ -553,7 +564,7 @@ export function createScene(canvas,onPick=()=>{},onLabels=()=>{}){
     }else if(interactions.size===2){
       const other=[...interactions.values()].find(a=>a!==m);
       const d=other.pt.distanceTo(m.pt);
-      if(d>4)zoom(other.pt.distanceTo(now)/d);
+      if(d>4)zoom(other.pt.distanceTo(now)/d,(other.pt.x+now.x)/2,(other.pt.y+now.y)/2);
     }
     m.pt=now;
   });

@@ -343,3 +343,26 @@ td,th{padding:8px 3px}
 .watchcontrols button{font-size:12px;padding:7px 6px}
 }
 @media(max-width:375px){.brand small{display:none}nav{gap:4px}.brand span{letter-spacing:0;font-size:16px}}
+/* Keep the size of hidden labels measurable while rotating the board. */
+#labels button[hidden]{visibility:hidden;display:inline-flex;pointer-events:none}
+#labels button,.rose{transition-property:background-color,box-shadow,filter}
+.label span,.rline span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:9em}
+.rline span{max-width:8em}
+@media(max-width:800px){
+ .label span,.rline span{max-width:5em}
+ .rline{flex-wrap:nowrap}
+}
+@media(max-height:480px) and (min-width:801px){
+ .climate{padding:5px 8px}
+ .climtop,.rhead,.rline{font-size:11px}
+ .climtop b{font-size:12px}
+ .climbody{margin:0}
+ .climbody span{font-size:16px}
+ .climbody svg[width="116"]{width:47px;height:19px}
+ .nexttide{display:none}
+ #ranks{min-width:102px;padding:3px}
+ .rline,.rhead{padding:3px 5px}
+ .rose{width:54px;height:54px;bottom:6px;right:6px}
+ .tools{padding:2px;gap:1px}
+ .tools button{width:30px;height:30px}
+}
