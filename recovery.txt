@@ -1,0 +1,4 @@
+Preferences isolation, pause across 4x tick, step, log, hash exit, reload, both saves intact OK
+Previous validated snapshot restored and resumed OK
+Stale window prevented from overwriting a newer save OK
+Both bad records retained until explicit new game OK

@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  a.on('pageerror',lambda x:errors.append(str(x)))
  a.on('request',lambda r:errors.append(r.url) if r.url.startswith(('http:','https:')) else None)
  a.set_default_timeout(18000)
- a.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'TidalIsles-1.3.html').resolve().as_uri())
+ a.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'TidalIsles-1.4.html').resolve().as_uri())
  assert a.evaluate('typeof window.test')=='undefined'
  assert a.evaluate("!!document.querySelector('#map').getContext('webgl2')")
  def tap(sel):a.locator(sel).first.tap()

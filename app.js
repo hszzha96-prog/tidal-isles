@@ -1,3 +1,4 @@
+import {prefKey,readPrefs,progressStore} from './persistence.js'
 import {firstVoyage} from './first-voyage.js'
 import {placeLabels} from './navigation.js'
 import {shoal,harvest,create,here,KEYS,RAW,STOCK,NAMES,PORTS,COLORS,BUILD,ACH,CARDS,SPECIAL,parts,blocked,link,price,shipping,reward,matches,processing,fmt,missing,can,validTrade,tradeGap,reason,play,rank} from './game.js'
@@ -8,11 +9,19 @@ import {ic,pic,btn,iconbtn,cost,chip,dice,tidal,compass} from './ui.js'
 import {guide} from './guide.js'
 
 const el=id=>document.getElementById(id),put=(id,v)=>el(id).innerHTML=v,dlg=el('dialog')
-const saveKey='tidal-isles.v1',prefKey='tidal-isles.pref.1',random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
-let pref={sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,night:'auto',map:false,coach:true,labels:true,speed:1,rank:true}
-let watch=null,s,cfg,history=[],scene,isChart=false,localOK=true,tab='',param='',pending=null,locked=false,selected=-1,trade,undo=null,autoTimer,toastTimer,ctx,draft,seenEnd=false,pass=false
-const write=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj))}catch{localOK=false}}
-const save=()=>{if(watch)return;let prev=localOK;write(saveKey,{v:1,cfg,history});if(prev&&!localOK)setTimeout(()=>toast('本机无法自动存档，请在设置中导出进度。',5000),600)}
+const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
+const storage=()=>window.localStorage
+const pref=readPrefs(storage,{sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,night:'auto',map:false,coach:true,labels:true,speed:1,rank:true})
+let watch=null,s,cfg,history=[],scene,isChart=false,tab='',param='',pending=null,locked=false,selected=-1,trade,undo=null,autoTimer,toastTimer,ctx,draft,seenEnd=false,pass=false
+const write=(key,obj)=>{try{storage().setItem(key,JSON.stringify(obj))}catch{toast('本次设置仅在当前窗口生效。')}}
+const records=progressStore(storage,restore)
+function save(replace=false){
+ if(watch)return
+ const before=records.status||records.notice
+ records.commit({v:1,cfg,history},replace)
+ const message=records.status||records.notice
+ if(message&&message!==before)setTimeout(()=>toast(message,6500),600)
+}
 const clean=x=>String(x||'').replace(/[<>&"'`\x00-\x1f]/g,'').trim().slice(0,10)
 function validate(cfg){
  if(!cfg||!Number.isInteger(cfg.n)||cfg.n<2||cfg.n>6||!Number.isInteger(cfg.humans)||cfg.humans<1||cfg.humans>cfg.n||![12,20,30].includes(cfg.target)||!['easy','normal','hard'].includes(cfg.level)||!Number.isInteger(cfg.seed)||!Array.isArray(cfg.names))throw Error()
@@ -26,11 +35,8 @@ function restore(obj){
  }
  return {c,g,h:obj.history}
 }
-try{
- const p=JSON.parse(localStorage.getItem(prefKey))
- if(p)for(let k in pref)if(typeof p[k]===typeof pref[k])pref[k]=p[k]
- let r=restore(JSON.parse(localStorage.getItem(saveKey)));s=r.g;cfg=r.c;history=r.h
-}catch{}
+const restored=records.load()
+if(restored){s=restored.g;cfg=restored.c;history=restored.h}
 if(s&&cfg.humans>1&&s.phase==='roll'&&!here(s).bot)pass=true
 if(!s){cfg={n:3,humans:1,names:[],seed:random(),target:20,level:'normal'};s=create(cfg)}
 const p=()=>here(s),waiting=()=>p().bot&&s.phase!=='over',night=()=>pref.night==='night'||pref.night==='auto'&&s.round%4===0
@@ -79,6 +85,9 @@ function sceneUpdate(){
 function header(){
  put('brand',btn('home',pic('seal',54)+'<span>潮汐群岛<small>TIDAL ISLES</small></span>','brand','','查看我的港口'))
  put('stock',KEYS.map(k=>btn('open:market',pic(k,34)+'<span><small>'+NAMES[k]+'</small><strong>'+p()[k]+'</strong></span>','resource','',NAMES[k]+' '+p()[k]+' · 集市')).join(''))
+ const navState=Number(!!watch)+'/'+pref.sound
+ if(el('nav').dataset.mode===navState)return
+ el('nav').dataset.mode=navState
  put('nav',(watch?iconbtn('exitwatch','close','退出观战'):iconbtn('watch','eye','实时观战'))+iconbtn('open:log','log','航海日志')+iconbtn('sound',pref.sound?'sound':'mute',pref.sound?'关闭音效':'开启音效')+iconbtn('open:help','book','航海手册')+iconbtn('open:settings','gear','对局设置'))
 }
 // Keep wheel gestures continuous when a moving label crosses the pointer.
@@ -259,15 +268,27 @@ function showWatch(){
  let icon=over()?'star':latest?.icon||'seal'
  let txt=over()?s.players.filter(r=>rank(r,champ)===0).map(r=>r.name).join('、')+' 胜出 · '+champ.points+' 点繁荣':latest?.text||'三位电脑港主准备出航'
  let info=over()?'本局已结束，即将开启下一局':s.phase==='roll'?'即将掷骰':s.ap+' 次行动可用'
- put('panel',`<div class="livehead"><b><i></i> ${watch.paused?'已暂停':'实时观战'}</b><small>第 ${watch.game} 局 · 第 ${watch.step} 步</small></div>
+ // Keep transport buttons mounted across ticks so a pointer down/up
+ // spanning a move still reaches the same control, including at 4x speed.
+ if(!el('watchbody'))put('panel',`<div id="watchbody" style="display:contents"></div>
+ <div class="watchcontrols">${group([1,2,4].map(n=>opt('pace',n,n+'×',watch.speed)).join('')+btn('step','单步','soft'))}
+ <div class="liverow">${btn('pause',watch.paused?'继续演示':'暂停演示','primary')+btn('exitwatch','返回游戏','soft')}</div></div>`)
+ const controls=el('panel').querySelector('.watchcontrols')
+ const pause=controls.querySelector('[data-cmd="pause"]')
+ const label=watch.paused?'继续演示':'暂停演示'
+ if(pause.textContent!==label)pause.textContent=label
+ for(const button of controls.querySelectorAll('[data-cmd^="pace:"]')){
+  const current=button.dataset.cmd==='pace:'+watch.speed
+  button.classList.toggle('chosen',current)
+  button.setAttribute('aria-pressed',String(current))
+ }
+ put('watchbody',`<div class="livehead"><b><i></i> ${watch.paused?'已暂停':'实时观战'}</b><small>第 ${watch.game} 局 · 第 ${watch.step} 步</small></div>
  <div class="porthead"><div class="avatar" style="--color:${q.color}">${pic('route',44)}</div>
  <div class="portname"><small>${info}</small><div class="name">${player(q)}</div></div>
  <button class="vp" data-cmd="open:score">${pic('star',30)}<span><b>${q.points}</b> / ${s.target}</span></button></div>
  <div class="track"><i style="width:${Math.min(100,q.points/s.target*100)}%"></i></div>
  <div class="liveaction">${pic(icon,46)}<b>${txt}</b></div>
- <div class="feed">${head('行动记录',btn('open:log','完整日志','link'))}${watch.actions.slice(-6,-1).reverse().map(o=>'<div class="record">'+tint(o)+'<span>'+o.text+'</span></div>').join('')||'<p>这里会显示各港主的决策。</p>'}</div>
- <div class="watchcontrols">${group([1,2,4].map(n=>opt('pace',n,n+'×',watch.speed)).join('')+btn('step','单步','soft'))}
- <div class="liverow">${btn('pause',watch.paused?'继续演示':'暂停演示','primary')+btn('exitwatch','返回游戏','soft')}</div></div>`)
+ <div class="feed">${head('行动记录',btn('open:log','完整日志','link'))}${watch.actions.slice(-6,-1).reverse().map(o=>'<div class="record">'+tint(o)+'<span>'+o.text+'</span></div>').join('')||'<p>这里会显示各港主的决策。</p>'}</div>`)
 }
 function startWatch(){
  if(watch||pass||locked)return
@@ -302,6 +323,9 @@ function watchStep(){
 function exitWatch(){
  clearTimeout(autoTimer);close()
  const saved=watch.saved;watch=null
+ if(location.hash==='#watch'){
+  try{window.history.replaceState(null,'',location.href.split('#')[0])}catch{location.hash=''}
+ }
  s=saved.s;cfg=saved.cfg;history=saved.history;undo=saved.undo;seenEnd=saved.seenEnd
  scene.reset();render();next()
 }
@@ -315,10 +339,11 @@ function settings(){
  opts('首航引导','coach',[[true,'开启'],[false,'关闭']])+
  opts('音效','sound',[[true,'开启'],[false,'关闭']])+
  opts('电脑速度','speed',[[1,'标准'],[3,'快速'],[0,'即时']])+
- (watch?note('演示在独立棋盘运行，不影响原来的游戏进度。'):head('本局存档',localOK?'每步自动保存':'无法本地保存，请手动导出')+
+ (watch?note('演示在独立棋盘运行，不影响原来的游戏进度。'):head('本局存档',records.status?'自动保存已暂停':'每步自动保存')+
+ (records.status||records.notice?note(records.status||records.notice):'')+
  note('自动存档跟随当前浏览器与文件路径。移动或更新游戏前，请先导出进度。')+
  group(btn('export','导出存档','soft')+btn('import','导入存档','soft')))+
- '<p class="center">潮汐群岛 · TIDAL ISLES　1.3　/　离线版</p>'
+ '<p class="center">潮汐群岛 · TIDAL ISLES　1.4　/　离线版</p>'
 }
 function hint(){
  if(over())return scores(true)
@@ -451,7 +476,7 @@ function roll(){
 }
 function resetState(g,c,h){
  clearTimeout(autoTimer);pass=false;close();undo=null;seenEnd=false
- s=g;cfg=c;history=h;pass=!!(h.length&&c.humans>1&&g.phase==='roll'&&!here(g).bot);scene.reset();save();render();next()
+ s=g;cfg=c;history=h;pass=!!(h.length&&c.humans>1&&g.phase==='roll'&&!here(g).bot);scene.reset();save(true);render();next()
 }
 function cmd(str){
  let [op,x,y,z]=str.split(':')
@@ -469,7 +494,7 @@ function cmd(str){
    default:return
   }
  }
- if(!watch&&waiting()&&!['skip','open','dismiss','pref','draft','start','load','sound','toggleRank','export','import','labels','zoom','reset','rotate'].includes(op))return
+ if(!watch&&waiting()&&!['skip','watch','open','dismiss','pref','draft','start','load','sound','toggleRank','export','import','labels','zoom','reset','rotate'].includes(op))return
  if(op!=='roll'&&op!=='sound')audio()
  switch(op){
  case 'watch':startWatch();break
@@ -532,5 +557,5 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('visibilitychange',()=>sceneUpdate())
 makeScene();if(location.hash==='#watch'&&!pass)startWatch();else{render();next()}
-if(!localOK)toast('请手动导出进度，本机无法自动保存。')
+if(records.status||records.notice)toast(records.status||records.notice,8000)
 if(TESTMODE)window.test={get s(){return s},cmd,get history(){return history},decide,restore,progress,get scene(){return scene},resetState,get isChart(){return isChart},get cfg(){return cfg}}

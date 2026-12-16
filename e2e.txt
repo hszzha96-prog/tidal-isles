@@ -1,0 +1,3 @@
+2 2 12 normal 4 rounds 51 steps 雾岬港 ['13', '11'] OK
+3 1 20 normal 7 rounds 126 steps 白鹭湾 ['20', '18', '17'] OK
+6 1 30 hard 9 rounds 322 steps 白鹭湾 ['30', '28', '27', '27', '26', '25'] OK

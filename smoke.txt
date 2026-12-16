@@ -1,4 +1,4 @@
 Watch controls & independent save OK
 3D first round, construction, undo, delivery, cards, trade, reload, export, import OK
 mobile, panels, 6 ports, hotseat, trade consent OK
-Full browser game and final scoring OK: [12, 11, 10]
+Full browser game and final scoring OK: [12, 12, 10]

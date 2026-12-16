@@ -1,0 +1,13 @@
+3D canvas selection, focus, wheel target, drag, compass, reset OK
+1280 750 visible labels incl. bonus [8, 8, 8, 8, 8, 8]
+390 844 visible labels incl. bonus [8, 8, 8, 8, 8, 8]
+360 640 visible labels incl. bonus [8, 8, 8, 8, 8, 8]
+844 390 visible labels incl. bonus [8, 8, 8, 8, 8, 8]
+Two-touch zoom on home port OK, game state preserved
+Chart canvas selection, focus, wheel target, drag, compass, reset OK
+1280 750 visible labels incl. bonus [8, 8, 8, 8, 8, 8]
+390 844 visible labels incl. bonus [8, 8, 8, 8, 8, 8]
+360 640 visible labels incl. bonus [8, 8, 7, 8, 8, 8]
+844 390 visible labels incl. bonus [8, 8, 8, 8, 8, 8]
+Two-touch zoom on home port OK, game state preserved
+WebGL loss switched to chart, retained state and roll works

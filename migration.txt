@@ -1,0 +1,4 @@
+TidalIsles-1.0.html export -> import -> reload -> compare inventory, score, order and full history -> continue and export OK
+TidalIsles-1.1.html export -> import -> reload -> compare inventory, score, order and full history -> continue and export OK
+TidalIsles-1.2.html export -> import -> reload -> compare inventory, score, order and full history -> continue and export OK
+TidalIsles-1.3.html export -> import -> reload -> compare inventory, score, order and full history -> continue and export OK

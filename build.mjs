@@ -5,4 +5,4 @@ const pack=await build({entryPoints:['app.js'],minify:true,bundle:true,write:fal
 const js=pack.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')
 const license='<!--\nThree.js\n'+read('node_modules/three/LICENSE')+'\n-->'
 const file=read('index.html').replace('/*STYLES*/',()=>read('style.css')).replace('/*GAME*/',()=>js).replace('</html>',()=>license+'</html>')
-fs.writeFileSync(process.argv.includes('--test')?'debug.html':'TidalIsles-1.3.html',file)
+fs.writeFileSync(process.argv.includes('--test')?'debug.html':'TidalIsles-1.4.html',file)
