@@ -1,6 +1,8 @@
 # 潮汐群岛 · Tidal Isles
 
-手绘墨线风格的海岛经营卡牌桌游。掷骰收集鲜鱼、木材、矿石，趁潮汐涨落修陆桥、开航线，把货物运往灯塔城；材料、订单和商会卡都是可以拖动打出的卡牌。
+手绘墨线风格的海岛经营卡牌桌游。掷骰收集鲜鱼、木材、矿石，趁潮汐涨落修陆桥、开航线，把货物运往灯塔城。点击材料卡打开集市，拖动订单交货或打出商会卡。
+
+[开始游玩 1.6](https://hszzha96-prog.github.io/tidal-isles/) · [查看全部版本](#版本历史) · [更新日志](CHANGELOG.md)
 
 ![潮汐群岛](thumb.jpg)
 
@@ -8,6 +10,22 @@
 
 - 网页版：https://hszzha96-prog.github.io/tidal-isles/
 - 手机上用浏览器打开后「添加到主屏幕」，就能像 App 一样全屏、离线游玩。
+
+## 版本历史
+
+| 版本 | 主题 | 主要变化 | 入口 |
+|---|---|---|---|
+| [**1.6**](CHANGELOG.md#v16) | 港务大厅 | 加入港主等级、钻石、成长航线、船坞商会和对局回放。 | [在线游玩](https://hszzha96-prog.github.io/tidal-isles/) · [原始提交](https://github.com/hszzha96-prog/tidal-isles/commit/043e93b7761e0ba5ff27907f816b0b89632251df) |
+| [**1.5**](CHANGELOG.md#v15) | 手绘纸面与手牌 | 手绘纸面界面，材料、订单和商会卡进入手牌区。 | [代码依据](CHANGELOG.md#v15) |
+| [**1.4**](CHANGELOG.md#v14) | 存档保护与观战 | 新增上一次进度备份，降低多窗口覆盖存档的风险。 | [离线版](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.4/TidalIsles-1.4.html) · [源码包](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.4/TidalIsles-Source-1.4.zip) · [浏览源码](https://github.com/hszzha96-prog/tidal-isles/tree/161e1bff2498b3c0e47169eb40bc71bacff1c0e1) |
+| [**1.3**](CHANGELOG.md#v13) | 手机横屏与首航 | 增加掷骰、修桥、交单三步引导，改善横屏操作。 | [离线版](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.3/TidalIsles-1.3.html) · [源码包](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.3/TidalIsles-Source-1.3.zip) · [浏览源码](https://github.com/hszzha96-prog/tidal-isles/tree/2ca8f8ffa5c71ad6709b4939331eb5650f528fe8) |
+| [**1.2**](CHANGELOG.md#v12) | 沙盘导航 | 围绕目标岛屿缩放，旋转地图时岛名避让面板。 | [离线版](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.2/TidalIsles-1.2.html) · [源码包](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.2/TidalIsles-Source-1.2.zip) · [浏览源码](https://github.com/hszzha96-prog/tidal-isles/tree/9204724770b7087171ca8133bcd1598b5cad6be6) |
+| [**1.1**](CHANGELOG.md#v11) | 电脑终局策略 | 电脑会为下一步留材料，订单板标出最后交货机会。 | [离线版](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.1/TidalIsles-1.1.html) · [源码包](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.1/TidalIsles-Source-1.1.zip) · [浏览源码](https://github.com/hszzha96-prog/tidal-isles/tree/cca87accb17461fc6c344a78888ed5846a947b3b) |
+| [**1.0**](CHANGELOG.md#v10) | 海岛经营初版 | 掷骰收集物资，退潮修桥、涨潮开航，向灯塔城交货。 | [离线版](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.0/TidalIsles-1.0.html) · [源码包](https://github.com/hszzha96-prog/tidal-isles/raw/refs/heads/main/versions/1.0/TidalIsles-Source-1.0.zip) · [浏览源码](https://github.com/hszzha96-prog/tidal-isles/tree/4db809a0414160278689099bf76d53c2c1327473) |
+
+[逐版更新与差异](CHANGELOG.md) · [文件校验值](versions/SHA256SUMS)
+
+**试玩旧版前请先导出当前存档。** 下载 HTML 后在本地打开。多个版本在同一站点使用相同的存档键，请避免在同一浏览器中同时运行多个版本。1.5 仅有代码记录，尚未找到独立发行包。
 
 ## 1.6 · 港务大厅版
 
